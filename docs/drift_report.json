@@ -1,8 +1,8 @@
 {
   "available": true,
-  "generated_at": "2026-12-07",
-  "as_of": "2026-12-07",
-  "model_version": "per-ticker-v1-20261205T130714-94325dba8529-e674169c",
+  "generated_at": "2026-12-08",
+  "as_of": "2026-12-08",
+  "model_version": "per-ticker-v1-20261208T113355-2c89c74a4df0-75d48321",
   "horizon_days": 5,
   "outcome_scope": {
     "pooled_by": "model_kind",
@@ -19,6 +19,7 @@
     "tickers": 50,
     "breached": true,
     "warned_tickers": [
+      "7011.JP",
       "6501.JP",
       "6701.JP",
       "7013.JP",
@@ -37,6 +38,7 @@
       "7751.JP",
       "8766.JP",
       "6857.JP",
+      "6702.JP",
       "8725.JP",
       "4661.JP",
       "7203.JP",
@@ -80,11 +82,13 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": null,
-      "psi_worst_feature": null,
-      "warning": false,
+      "psi_max": 0.39448062475354334,
+      "psi_worst_feature": "macro_usdjpy_ret_60",
+      "warning": true,
       "breached": false,
-      "reasons": [],
+      "reasons": [
+        "psi>0.25"
+      ],
       "breach_reasons": [],
       "all_predictions": {
         "ic": -0.15547679750348042,
@@ -102,7 +106,7 @@
       "hit_rate": null,
       "n_outcomes": 3,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -111,9 +115,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.2293589811506752,
-        "brier": 0.2571414753244396,
-        "n_outcomes": 70,
+        "ic": 0.23080314665308063,
+        "brier": 0.2566890099896573,
+        "n_outcomes": 71,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -124,7 +128,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -146,7 +150,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -155,9 +159,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.22125689708894006,
-        "brier": 0.25928314717735035,
-        "n_outcomes": 72,
+        "ic": -0.2252411829167932,
+        "brier": 0.2634368026954688,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -170,7 +174,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.6086072037179153,
+      "psi_max": 0.6091058525289044,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -179,9 +183,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.11611072477334443,
-        "brier": 0.27542637754782073,
-        "n_outcomes": 71,
+        "ic": -0.11519366005588028,
+        "brier": 0.2740122766250886,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -194,7 +198,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -203,9 +207,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.08083146373251543,
-        "brier": 0.38494309985595937,
-        "n_outcomes": 71,
+        "ic": 0.05679061257379218,
+        "brier": 0.38306889013573775,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -218,8 +222,8 @@
       "hit_rate": null,
       "n_outcomes": 2,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.4078599211603243,
-      "psi_worst_feature": "ma_20_60_cross",
+      "psi_max": 0.39448062475354334,
+      "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
       "reasons": [
@@ -227,13 +231,12 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.47316627857375815,
-        "brier": 0.300512326356235,
-        "n_outcomes": 54,
+        "ic": -0.4687438643493661,
+        "brier": 0.29772848674901586,
+        "n_outcomes": 55,
         "metric_status": "ok",
         "thresholds_exceeded": [
-          "ic<-0.02",
-          "brier>0.3"
+          "ic<-0.02"
         ]
       }
     },
@@ -243,7 +246,7 @@
       "hit_rate": null,
       "n_outcomes": 3,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -252,9 +255,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.27749052394054446,
-        "brier": 0.23971630479951297,
-        "n_outcomes": 72,
+        "ic": 0.27693863702939764,
+        "brier": 0.23985717733650594,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -265,7 +268,7 @@
       "hit_rate": null,
       "n_outcomes": 17,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -274,9 +277,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.16978588999669483,
-        "brier": 0.2751327949345236,
-        "n_outcomes": 71,
+        "ic": -0.16038379760305102,
+        "brier": 0.2750855240225325,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -289,8 +292,8 @@
       "hit_rate": null,
       "n_outcomes": 3,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.5294269281394567,
-      "psi_worst_feature": "div_ma_60",
+      "psi_max": 0.5310014118053259,
+      "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
       "reasons": [
@@ -298,9 +301,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.20638218307461306,
-        "brier": 0.3258748801800863,
-        "n_outcomes": 70,
+        "ic": -0.205772070269407,
+        "brier": 0.32558652499515356,
+        "n_outcomes": 71,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -314,7 +317,7 @@
       "hit_rate": null,
       "n_outcomes": 1,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -323,11 +326,13 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.0065358027290123855,
-        "brier": 0.27903127665242755,
-        "n_outcomes": 70,
+        "ic": -0.033600719020783355,
+        "brier": 0.2836215160179559,
+        "n_outcomes": 71,
         "metric_status": "ok",
-        "thresholds_exceeded": []
+        "thresholds_exceeded": [
+          "ic<-0.02"
+        ]
       }
     },
     "4901.JP": {
@@ -336,7 +341,7 @@
       "hit_rate": null,
       "n_outcomes": 3,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -345,9 +350,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.00982240708317394,
-        "brier": 0.3026856836920781,
-        "n_outcomes": 71,
+        "ic": 0.01624967098249142,
+        "brier": 0.3020914386192264,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -360,7 +365,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -369,9 +374,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.28638226154337226,
-        "brier": 0.23490825410905625,
-        "n_outcomes": 72,
+        "ic": 0.2927935625189365,
+        "brier": 0.23388211364180891,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -382,7 +387,7 @@
       "hit_rate": null,
       "n_outcomes": 2,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.8189277330424044,
+      "psi_max": 0.8163482641819292,
       "psi_worst_feature": "atr_pct",
       "warning": true,
       "breached": false,
@@ -391,9 +396,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.0997303103343615,
-        "brier": 0.25730794062149087,
-        "n_outcomes": 71,
+        "ic": -0.09966550693588076,
+        "brier": 0.2572064414461923,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -406,7 +411,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -415,9 +420,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.11610924025147049,
-        "brier": 0.3470300311300928,
-        "n_outcomes": 54,
+        "ic": -0.1420647302034761,
+        "brier": 0.3468145770259395,
+        "n_outcomes": 55,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -431,7 +436,7 @@
       "hit_rate": null,
       "n_outcomes": 7,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -440,9 +445,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.09659951815323538,
-        "brier": 0.40322070748822414,
-        "n_outcomes": 53,
+        "ic": -0.0844811280542387,
+        "brier": 0.3962680606417344,
+        "n_outcomes": 54,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -456,7 +461,7 @@
       "hit_rate": null,
       "n_outcomes": 7,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -465,9 +470,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.056041654560643944,
-        "brier": 0.34176669535119153,
-        "n_outcomes": 71,
+        "ic": 0.047776927566864004,
+        "brier": 0.3445863882004648,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -480,7 +485,7 @@
       "hit_rate": null,
       "n_outcomes": 25,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39595049343234207,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -489,9 +494,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.1452482272846984,
-        "brier": 0.3156254535720622,
-        "n_outcomes": 72,
+        "ic": 0.14428220710899586,
+        "brier": 0.31975862460224647,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -504,7 +509,7 @@
       "hit_rate": null,
       "n_outcomes": 5,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.787210809179065,
+      "psi_max": 0.7894903332630248,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -513,9 +518,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.20594210998896262,
-        "brier": 0.23852938763490453,
-        "n_outcomes": 71,
+        "ic": 0.20667795555880664,
+        "brier": 0.23782450416466658,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -526,11 +531,13 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": null,
-      "psi_worst_feature": null,
-      "warning": false,
+      "psi_max": 0.39448062475354334,
+      "psi_worst_feature": "macro_usdjpy_ret_60",
+      "warning": true,
       "breached": false,
-      "reasons": [],
+      "reasons": [
+        "psi>0.25"
+      ],
       "breach_reasons": [],
       "all_predictions": {
         "ic": 0.6311389417865685,
@@ -548,7 +555,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -557,9 +564,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.01812442924793099,
-        "brier": 0.2502369573686774,
-        "n_outcomes": 72,
+        "ic": 0.017944034596200965,
+        "brier": 0.25009809493896945,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -570,7 +577,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -579,9 +586,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.02430590215245035,
-        "brier": 0.3235172718280518,
-        "n_outcomes": 59,
+        "ic": -0.027672842846967603,
+        "brier": 0.32189727192730117,
+        "n_outcomes": 60,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -595,7 +602,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -604,9 +611,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.4654809845384165,
-        "brier": 0.2872091939937892,
-        "n_outcomes": 58,
+        "ic": -0.463295801613821,
+        "brier": 0.28837178028482097,
+        "n_outcomes": 59,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -619,7 +626,7 @@
       "hit_rate": 0.5813953488372093,
       "n_outcomes": 43,
       "metric_status": "ok",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": true,
@@ -634,9 +641,9 @@
         "psi>0.25"
       ],
       "all_predictions": {
-        "ic": -0.23507970606171336,
-        "brier": 0.304595693136369,
-        "n_outcomes": 70,
+        "ic": -0.23617238500848858,
+        "brier": 0.3067508588210314,
+        "n_outcomes": 71,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -650,7 +657,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -659,9 +666,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.008831670914807351,
-        "brier": 0.3325746788650931,
-        "n_outcomes": 72,
+        "ic": -0.010252060379464502,
+        "brier": 0.3376846147710508,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -674,7 +681,7 @@
       "hit_rate": null,
       "n_outcomes": 2,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -683,9 +690,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.016040417710312633,
-        "brier": 0.26984570235348593,
-        "n_outcomes": 72,
+        "ic": 0.020576370104645268,
+        "brier": 0.2661491858828902,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -696,7 +703,7 @@
       "hit_rate": null,
       "n_outcomes": 17,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -718,7 +725,7 @@
       "hit_rate": null,
       "n_outcomes": 2,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.8316400742503687,
+      "psi_max": 0.8333706856174925,
       "psi_worst_feature": "volatility",
       "warning": true,
       "breached": false,
@@ -727,9 +734,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.19540088263647842,
-        "brier": 0.2780716520596591,
-        "n_outcomes": 72,
+        "ic": 0.19226245108064627,
+        "brier": 0.27786048216843084,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -740,7 +747,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -749,9 +756,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.1784337598953916,
-        "brier": 0.38687598097747417,
-        "n_outcomes": 70,
+        "ic": 0.18860958651077853,
+        "brier": 0.3856337130684609,
+        "n_outcomes": 71,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -764,7 +771,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -773,9 +780,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.08031252246745298,
-        "brier": 0.3114870408209629,
-        "n_outcomes": 71,
+        "ic": -0.0723342928647018,
+        "brier": 0.3077163874762273,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -789,7 +796,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.7546765248559885,
+      "psi_max": 0.7543910744378692,
       "psi_worst_feature": "volatility",
       "warning": true,
       "breached": false,
@@ -814,7 +821,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -823,9 +830,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.02645955755557394,
-        "brier": 0.3155414134576855,
-        "n_outcomes": 71,
+        "ic": -0.023950035184291233,
+        "brier": 0.3185433942121313,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -839,7 +846,7 @@
       "hit_rate": null,
       "n_outcomes": 3,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -848,9 +855,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.28978845937684755,
-        "brier": 0.26890137174460965,
-        "n_outcomes": 40,
+        "ic": -0.3021407438673159,
+        "brier": 0.2694549968240094,
+        "n_outcomes": 41,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -863,7 +870,7 @@
       "hit_rate": null,
       "n_outcomes": 17,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -872,9 +879,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.024962094654488363,
-        "brier": 0.2528650953248652,
-        "n_outcomes": 71,
+        "ic": 0.08557301369127816,
+        "brier": 0.24990863566757543,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -885,7 +892,7 @@
       "hit_rate": null,
       "n_outcomes": 1,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.4993046953239135,
+      "psi_max": 0.5084973880880123,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -894,9 +901,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.10348967126853419,
-        "brier": 0.28773950498667705,
-        "n_outcomes": 70,
+        "ic": 0.10291267522850256,
+        "brier": 0.28822925579283293,
+        "n_outcomes": 71,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -907,7 +914,7 @@
       "hit_rate": null,
       "n_outcomes": 20,
       "metric_status": "insufficient_sample",
-      "psi_max": 1.042429776391572,
+      "psi_max": 1.0370601078419497,
       "psi_worst_feature": "volatility",
       "warning": true,
       "breached": false,
@@ -916,9 +923,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.3261363282745082,
-        "brier": 0.26194040809281194,
-        "n_outcomes": 62,
+        "ic": 0.3194452522780903,
+        "brier": 0.2577826238373705,
+        "n_outcomes": 63,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -929,8 +936,8 @@
       "hit_rate": null,
       "n_outcomes": 8,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
-      "psi_worst_feature": "macro_usdjpy_ret_60",
+      "psi_max": 0.3947190597153127,
+      "psi_worst_feature": "atr_pct",
       "warning": true,
       "breached": false,
       "reasons": [
@@ -938,9 +945,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.14784139985730493,
-        "brier": 0.2770588002964806,
-        "n_outcomes": 71,
+        "ic": -0.1531512900580709,
+        "brier": 0.27963298362569616,
+        "n_outcomes": 72,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -953,7 +960,7 @@
       "hit_rate": null,
       "n_outcomes": 4,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -962,9 +969,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.1517214442600495,
-        "brier": 0.24144794866447644,
-        "n_outcomes": 50,
+        "ic": 0.1599698461050144,
+        "brier": 0.24187702859126609,
+        "n_outcomes": 51,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -975,7 +982,7 @@
       "hit_rate": null,
       "n_outcomes": 2,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -984,9 +991,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.17896838174063717,
-        "brier": 0.27384582913525896,
-        "n_outcomes": 52,
+        "ic": 0.15085851358059438,
+        "brier": 0.28178165206562095,
+        "n_outcomes": 53,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -997,7 +1004,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1006,12 +1013,11 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.028876138068926225,
-        "brier": 0.3314568953937633,
-        "n_outcomes": 72,
+        "ic": 0.01090940299342034,
+        "brier": 0.32729690748121554,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
-          "ic<-0.02",
           "brier>0.3"
         ]
       }
@@ -1022,7 +1028,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.7420143834000512,
+      "psi_max": 0.7366265123912239,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -1033,7 +1039,7 @@
       "all_predictions": {
         "ic": null,
         "brier": null,
-        "n_outcomes": 5,
+        "n_outcomes": 6,
         "metric_status": "insufficient_sample",
         "thresholds_exceeded": []
       }
@@ -1044,7 +1050,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1053,9 +1059,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.25683332563131545,
-        "brier": 0.24596961723072694,
-        "n_outcomes": 46,
+        "ic": -0.22107576850627453,
+        "brier": 0.2487429281827358,
+        "n_outcomes": 47,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -1068,7 +1074,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1077,9 +1083,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.04325188394107445,
-        "brier": 0.3388947640686314,
-        "n_outcomes": 72,
+        "ic": -0.0401319242642993,
+        "brier": 0.3392791695053179,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02",
@@ -1093,7 +1099,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.9047471311861965,
+      "psi_max": 0.9024709932620362,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -1102,9 +1108,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.13658553000213355,
-        "brier": 0.2485689022469738,
-        "n_outcomes": 72,
+        "ic": -0.1273688206630772,
+        "brier": 0.24780415584946772,
+        "n_outcomes": 73,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -1117,7 +1123,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1126,9 +1132,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.08780850880003152,
-        "brier": 0.27198757433695675,
-        "n_outcomes": 62,
+        "ic": 0.09420605985588204,
+        "brier": 0.2727673130159116,
+        "n_outcomes": 63,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -1139,7 +1145,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.84137987200821,
+      "psi_max": 0.8306157184050391,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -1150,7 +1156,7 @@
       "all_predictions": {
         "ic": null,
         "brier": null,
-        "n_outcomes": 27,
+        "n_outcomes": 28,
         "metric_status": "insufficient_sample",
         "thresholds_exceeded": []
       }
@@ -1161,7 +1167,7 @@
       "hit_rate": null,
       "n_outcomes": 7,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1170,9 +1176,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.26617158742039765,
-        "brier": 0.2790050423403198,
-        "n_outcomes": 55,
+        "ic": 0.2680253620012357,
+        "brier": 0.27881564688409954,
+        "n_outcomes": 56,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -1183,7 +1189,7 @@
       "hit_rate": null,
       "n_outcomes": 11,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1192,9 +1198,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.10877470849713095,
-        "brier": 0.24420831250657019,
-        "n_outcomes": 56,
+        "ic": 0.11081018273000896,
+        "brier": 0.24150290351522685,
+        "n_outcomes": 57,
         "metric_status": "ok",
         "thresholds_exceeded": []
       }
@@ -1205,7 +1211,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.40618836322945534,
+      "psi_max": 0.39448062475354334,
       "psi_worst_feature": "macro_usdjpy_ret_60",
       "warning": true,
       "breached": false,
@@ -1214,9 +1220,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": 0.3860603548842832,
-        "brier": 0.42464198796605035,
-        "n_outcomes": 52,
+        "ic": 0.3725906640048742,
+        "brier": 0.4288764829604233,
+        "n_outcomes": 53,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "brier>0.3"
@@ -1229,7 +1235,7 @@
       "hit_rate": null,
       "n_outcomes": 0,
       "metric_status": "insufficient_sample",
-      "psi_max": 0.4421751106243542,
+      "psi_max": 0.43942865157772487,
       "psi_worst_feature": "ma_20_60_cross",
       "warning": true,
       "breached": false,
@@ -1238,9 +1244,9 @@
       ],
       "breach_reasons": [],
       "all_predictions": {
-        "ic": -0.111136994010105,
-        "brier": 0.24486620789020005,
-        "n_outcomes": 36,
+        "ic": -0.11089874125202205,
+        "brier": 0.23859485451391443,
+        "n_outcomes": 37,
         "metric_status": "ok",
         "thresholds_exceeded": [
           "ic<-0.02"
@@ -1252,7 +1258,7 @@
     "available": true,
     "outcome_source": "market_outcomes",
     "informational_only": true,
-    "n_outcomes": 3110,
+    "n_outcomes": 3155,
     "sufficient_sample_tickers": [
       "1802.JP",
       "4063.JP",
@@ -1321,6 +1327,7 @@
       "7011.JP",
       "7013.JP",
       "7203.JP",
+      "7267.JP",
       "7751.JP",
       "7974.JP",
       "8001.JP",
