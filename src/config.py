@@ -293,7 +293,7 @@ def get_model_runtime_config():
             "TRADER_MODEL_MODE", "auto", {"auto", "legacy", "phase1"}
         ),
         "calibration_mode": _get_env_choice(
-            "TRADER_CALIBRATION_MODE", "isotonic", {"isotonic", "none"}
+            "TRADER_CALIBRATION_MODE", "none", {"isotonic", "none"}
         ),
         "macro_features_enabled": _get_env_bool("TRADER_MACRO_FEATURES_ENABLED", True),
         "model_dir": _get_env_str("TRADER_MODEL_DIR", default_model_dir),
@@ -302,6 +302,10 @@ def get_model_runtime_config():
         ),
         "min_calibration_rows": max(
             10, _get_env_int("TRADER_MIN_CALIBRATION_ROWS", 60)
+        ),
+        # Wall-clock cap on per-run ephemeral training; 0 disables the cap.
+        "ephemeral_budget_seconds": max(
+            0, _get_env_int("TRADER_EPHEMERAL_BUDGET_SECONDS", 900)
         ),
     }
 

@@ -115,7 +115,7 @@ def run_retrain(output_path: Path, version: str) -> int:
         label_config=label_cfg,
         feature_columns=feature_cols,
         macro_features_enabled=model_cfg.get("macro_features_enabled", True),
-        calibration_mode=model_cfg.get("calibration_mode", "isotonic"),
+        calibration_mode=model_cfg.get("calibration_mode", "none"),
     )
     gate_contract = model_store.build_phase1_gate_contract(
         BACKTEST_GATE_CONFIG, artifact_contract

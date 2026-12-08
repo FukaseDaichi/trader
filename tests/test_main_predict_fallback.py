@@ -137,6 +137,49 @@ def test_auto_missing_bundle_handles_failed_legacy_fallback():
     assert fields["model_error"] == "insufficient_rows"
 
 
+def test_ephemeral_budget_exhausted_skips_training_with_failed_hold():
+    featured = pd.DataFrame({"f": [1.0]})
+    ctx = _auto_context()
+    ctx["model_cfg"]["ephemeral_budget_seconds"] = 10
+    ctx["ephemeral_seconds_used"] = 10.0
+
+    with (
+        patch.object(trader_main.model_store, "load_model_bundle", return_value=None),
+        patch.object(trader_main.phase1, "train_ticker_bundle") as train,
+    ):
+        prob_up, model_ready, fields = trader_main._predict_for_ticker(
+            featured, TICKER, ctx
+        )
+
+    train.assert_not_called()
+    assert prob_up == 0.5
+    assert model_ready is False
+    assert fields["model_error"] == "ephemeral_time_budget_exceeded"
+    assert fields["horizon_days"] == 5
+
+
+def test_ephemeral_training_time_accumulates_and_zero_budget_disables_cap():
+    featured = pd.DataFrame({"f": [1.0]})
+    ctx = _auto_context()
+    ctx["model_cfg"]["ephemeral_budget_seconds"] = 0
+    ctx["ephemeral_seconds_used"] = 5000.0
+
+    with (
+        patch.object(trader_main.model_store, "load_model_bundle", return_value=None),
+        patch.object(
+            trader_main.phase1,
+            "train_ticker_bundle",
+            return_value=(None, {"reason": "insufficient_rows"}),
+        ) as train,
+        patch.object(trader_main.time, "monotonic", side_effect=[100.0, 130.0]),
+    ):
+        _, _, fields = trader_main._predict_for_ticker(featured, TICKER, ctx)
+
+    train.assert_called_once()
+    assert fields["model_error"] == "insufficient_rows"
+    assert ctx["ephemeral_seconds_used"] == 5030.0
+
+
 def test_ephemeral_version_separates_label_horizon_barrier_and_gate_contracts():
     triple_h5 = {
         "label_mode": "triple_barrier",
@@ -221,6 +264,8 @@ def test_shadow_portfolio_merge_is_byte_for_byte_and_skips_gate_read():
 ALL_TESTS = [
     test_auto_missing_bundle_uses_successful_legacy_fallback,
     test_auto_missing_bundle_handles_failed_legacy_fallback,
+    test_ephemeral_budget_exhausted_skips_training_with_failed_hold,
+    test_ephemeral_training_time_accumulates_and_zero_budget_disables_cap,
     test_ephemeral_version_separates_label_horizon_barrier_and_gate_contracts,
     test_active_portfolio_merge_uses_exact_snapshot_model_gate,
     test_shadow_portfolio_merge_is_byte_for_byte_and_skips_gate_read,

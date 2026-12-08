@@ -15,7 +15,7 @@
 | `src/macro.py` | マクロパネル（USD/JPY・TOPIX・日経・日経VI・JGB10y）と 11 マクロ特徴量。加えてPhase 2の同一basis benchmark用の補助level列 `topix_open`（特徴量ではない。契約は `05_cross_cutting.md`） |
 | `src/execution.py` | 約定契約 `next_session_open_to_close_v2`。判断可能日、翌営業日寄付き、H営業日目終値を横断的に解決 |
 | `src/labels.py` | ラベル生成（`triple_barrier` / `binary_1d`）と `effective_horizon()` |
-| `src/calibration.py` | isotonic 較正、Brier、reliability ビン |
+| `src/calibration.py` | isotonic 較正（任意、既定は`TRADER_CALIBRATION_MODE=none`で無効）、Brier、reliability ビン |
 | `src/backtest.py` | 銘柄別 KPI ゲート（walk-forward OOS + コスト/スリッページ + 閾値自動最適化）と `evaluate_portfolio_kpi_gate()` |
 | `src/model_store.py` | Phase 1 artifact schema v3、exact-candidate証跡、manifest/checksum、staging/atomic active化、runtime互換性検証 |
 | `src/phase1.py` | exact candidateの学習・較正・tuning/holdoutゲート証跡と、保存済み／ephemeralバンドル推論 |
@@ -106,7 +106,7 @@
 
 `TRADER_MODEL_MODE` で日次推論の経路が決まります。
 
-- **`auto`（既定）**: runtime契約とmanifest検証に合格した`active_model.json`のschema v3バンドルがあれば`phase1.predict_ticker()`で推論。不在・破損・不一致時は、テクニカル特徴量・較正なしでその場学習するephemeral candidateへフォールバックする。このcandidateも自身のpurged OOS証跡、holdoutゲート、閾値を持ち、`ephemeral-phase1-v<schema>-<artifact contract hash>-<gate contract hash>`形式の安定versionで契約違いを分離する。exact boosterは別途`model_bundle_sha256`で結び付ける
+- **`auto`（既定）**: runtime契約とmanifest検証に合格した`active_model.json`のschema v3バンドルがあれば`phase1.predict_ticker()`で推論。不在・破損・不一致時は、テクニカル特徴量・較正なしでその場学習するephemeral candidateへフォールバックする。このcandidateも自身のpurged OOS証跡、holdoutゲート、閾値を持ち、`ephemeral-phase1-v<schema>-<artifact contract hash>-<gate contract hash>`形式の安定versionで契約違いを分離する。exact boosterは別途`model_bundle_sha256`で結び付ける。ephemeral学習は逐次実行のため、1回の実行での合計が`TRADER_EPHEMERAL_BUDGET_SECONDS`（既定900秒）に達した後の銘柄は学習せず`model_error=ephemeral_time_budget_exceeded`のfailed HOLDにする（全銘柄が同時にフォールバックしてもworkflowのtimeout内で完走させるため）
 - **`phase1`**: 互換かつ完全な保存済みバンドル必須。無ければ対象銘柄をfailed HOLDとし、日次全体は継続
 - **`legacy`**: rollback用に`binary_1d`へ強制し、毎日ephemeral candidateを学習する。価格契約はv2で、旧close-to-closeや別の代理ゲートには戻らない
 

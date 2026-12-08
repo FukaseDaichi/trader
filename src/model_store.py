@@ -1436,7 +1436,7 @@ def validate_runtime_active_phase1(
         label_config=label_config,
         feature_columns=phase1_feature_cols(macro_enabled),
         macro_features_enabled=macro_enabled,
-        calibration_mode=model_config.get("calibration_mode", "isotonic"),
+        calibration_mode=model_config.get("calibration_mode", "none"),
     )
     gate_contract = build_phase1_gate_contract(gate_config, artifact_contract)
     return validate_active_phase1_contract(

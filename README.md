@@ -5,7 +5,7 @@
 日次シグナルに加えて、以下の4層が稼働しています。
 
 - **Phase 0（計測基盤）**: 予測・シグナルと、判断日の次の営業日寄付き→1/5/10営業日目終値の契約版付き実現リターンをNeon Postgresへ記録し、実績を`docs/performance_summary.json`として公開
-- **Phase 1（シグナル品質）**: 5営業日ホライズンのトリプルバリアラベル、isotonic較正、マクロ/レジーム特徴量、exact-candidate holdoutゲート、schema v3保存モデルのatomic切替、ドリフト監視
+- **Phase 1（シグナル品質）**: 5営業日ホライズンのトリプルバリアラベル、マクロ/レジーム特徴量、exact-candidate holdoutゲート、schema v3保存モデルのatomic切替、ドリフト監視
 - **Phase 2（ポートフォリオ・シャドー運用中）**: ユニバース全体を1つのクロスセクショナルモデルで予測し、リスク制約付きロングオンリーの目標ポートフォリオを毎日提案（シャドー中はPhase 1のシグナル・通知に影響しない）
 - **Phase 3（手動トレードUX・運用堅牢化）**: トリプルバリアと同じ幅を使うATR出口プラン、v2約定・非重複cohort・往復コスト後の実績ページ（同一basis TOPIXがある場合だけ比較）と個別結果履歴（`/performance`）、朝のダイジェスト通知と週次実績サマリ（LINEリトライ付き）、fail-closedなactive mode配線
 
@@ -28,7 +28,7 @@ GitHub Pagesは`main`ブランチの`/docs`を公開元にします。Next.jsの
 - 実際に推論する同一candidateのpurged OOSをtuning/embargo/holdoutへ分離し、日次sleeveのCAGR、最大ドローダウン、Sharpe、平均日次純リターン、往復取引数を評価する。証跡不一致またはKPI未達銘柄は`HOLD`へ強制する
 - 銘柄ごとのBUY/MILD_BUY/MILD_SELL/SELL閾値を自動最適化する
 - ゲートを通過した`BUY`/`MILD_BUY`に、学習ラベルと同じトリプルバリア幅を使った利確・損切り・時間出口（既定: `+1.5 ATR` / `-1.0 ATR` / 5営業日）を付ける。終値またはATRが欠損・非有限の場合は出口プランだけを省略して日次処理を継続する
-- schema v3 manifest/checksum検証済みの週次モデル（isotonic較正付き）で日次推論し、保存モデルが無い銘柄はartifact/gate契約hash付きversionと自身のholdoutゲート証跡を持つephemeral candidateへフォールバックする（`TRADER_MODEL_MODE=auto`）
+- schema v3 manifest/checksum検証済みの週次モデルで日次推論し、保存モデルが無い銘柄はartifact/gate契約hash付きversionと自身のholdoutゲート証跡を持つephemeral candidateへフォールバックする（`TRADER_MODEL_MODE=auto`）
 - 予測・シグナル・実現リターンと週次model registry登録をNeon Postgresへ書き込み、DB不通時は`data/outbox/`のJSONLキューへ退避して次回再送する
 - 日次推論と同じruntime artifact契約を検証したうえでIC/Brier/PSIによるモデルドリフト監視を行い、しきい値超過でGitHub Issueを自動起票する
 - クロスセクショナルモデル（LightGBM ranker）でユニバース全体を順位付けし、逆ボラ重み＋銘柄/セクター/グロス上限のロングオンリー目標ポートフォリオを`docs/portfolio_latest.json`へ出力する（シャドー運用）
@@ -46,7 +46,7 @@ GitHub Pagesは`main`ブランチの`/docs`を公開元にします。Next.jsの
 | 設定 | `src/config.py`, `tickers.yml`, `.env.example` | 銘柄、環境変数、パス、KPI/モデル/ポートフォリオ設定 |
 | データ取得 | `src/data_loader.py` | Stooq/yfinance取得、鮮度・OHLCV有限性/異常値検証、parquet同期、無効銘柄の退避 |
 | 特徴量・モデル | `src/model.py`, `src/macro.py`, `src/labels.py` | テクニカル/マクロ特徴量、ラベル生成、LightGBM学習・推論 |
-| モデル運用 | `src/model_store.py`, `src/phase1.py`, `src/calibration.py` | schema v3 artifact、exact-candidate証跡、manifest/checksum、atomic active化、保存／ephemeral推論、isotonic較正 |
+| モデル運用 | `src/model_store.py`, `src/phase1.py`, `src/calibration.py` | schema v3 artifact、exact-candidate証跡、manifest/checksum、atomic active化、保存／ephemeral推論、任意のisotonic較正（既定は無効） |
 | KPIゲート | `src/backtest.py` | purged OOSのtuning/holdout分離、日次sleeveシミュレーション、horizon重複を除いた独立cohort充足性、閾値最適化、metrics schema v3 |
 | シグナル | `src/predictor.py` | 上昇確率から5段階アクションへ変換し、ロングへATR利確・損切り・時間出口を付与（ボラティリティガード付き） |
 | 計測DB | `src/db.py`, `src/db_records.py`, `migrations/` | Neon Postgres書き込み、outboxフォールバック、スキーマ |
@@ -165,8 +165,9 @@ uv run python main.py
 | `TRADER_LABEL_MODE` | `triple_barrier` / `binary_1d`（rollback用） | `triple_barrier` |
 | `TRADER_TARGET_HORIZON_DAYS` | 予測ホライズン（営業日） | `5` |
 | `TRADER_TB_TP_ATR` / `TRADER_TB_SL_ATR` / `TRADER_TB_MAX_DAYS` | トリプルバリアの利確/損切（ATR倍）と時間バリア | `1.5` / `1.0` / `5` |
-| `TRADER_CALIBRATION_MODE` | 確率較正（`isotonic` / `none`） | `isotonic` |
+| `TRADER_CALIBRATION_MODE` | 確率較正（`isotonic` / `none`）。既定は生スコアをそのまま使う`none` | `none` |
 | `TRADER_MIN_CALIBRATION_ROWS` | 較正に必要な最小OOS行数 | `60` |
+| `TRADER_EPHEMERAL_BUDGET_SECONDS` | 1回の日次実行でephemeral学習に使える合計秒数。超過分の銘柄はfailed HOLD（`0`で無制限） | `900` |
 | `TRADER_MACRO_FEATURES_ENABLED` | マクロ特徴量の有効化 | `true` |
 | `TRADER_MODEL_DIR` / `TRADER_MODEL_ACTIVE_FILE` | モデルartifact保存先とactiveポインタ | `data/models` / `data/models/active_model.json` |
 | `TRADER_DRIFT_MIN_OUTCOMES` / `TRADER_DRIFT_MIN_IC` / `TRADER_DRIFT_MAX_BRIER` / `TRADER_DRIFT_MAX_PSI` | ドリフト検知しきい値 | `30` / `-0.02` / `0.30` / `0.25` |
@@ -260,7 +261,7 @@ Neon Postgresに以下を記録します。スキーマは`migrations/*.sql`、�
 
 - 週次（土曜）に`scripts/weekly_model_retrain.py`が一意versionをstagingへ作り、全対象銘柄coverage、schema v3 manifest/checksum、exact booster・較正器・gate evidenceを検証します。合格時だけimmutable directoryをpromoteして`active_model.json`をatomic更新し、`model_registry`へ登録します。失敗時は前activeを保持します。
 - 日次の`main.py`は`TRADER_MODEL_MODE=auto`で動作し、runtime契約・manifest検証済みactiveモデルがあれば推論のみ、不在・不一致時は同じcandidate自身のpurged OOS証跡を使うその場学習へフォールバックします。`legacy`は`binary_1d`のrollback経路ですが、価格契約はv2のままです。
-- ラベルは既定でトリプルバリア（利確1.5ATR/損切1.0ATR/5営業日）、確率はisotonic較正されます。
+- ラベルは既定でトリプルバリア（利確1.5ATR/損切1.0ATR/5営業日）、確率は既定ではモデルの生スコアをそのまま使います（isotonic較正は`TRADER_CALIBRATION_MODE=isotonic`で任意に有効化）。
 - `BUY`/`MILD_BUY`の出口プランは同じ設定値から算出します。利確=`現在値 + TP_ATR×ATR`、損切り=`現在値 - SL_ATR×ATR`（1円単位へ丸め）、期限=`TB_MAX_DAYS`です。これは手動注文の目安であり、自動発注は行いません。
 - `scripts/drift_check.py`と`docs/model_quality.json`は日次と同じruntime契約・manifestを検証し、互換なactive版だけIC/Brier/PSIを評価します。不一致はunavailableへfail-closeし、しきい値超過時はDaily WatchdogがGitHub Issueを起票します。
 

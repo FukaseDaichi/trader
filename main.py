@@ -1,4 +1,5 @@
 import os
+import time
 from datetime import datetime
 
 from src.env import get_env_bool
@@ -220,7 +221,7 @@ def _runtime_artifact_contract(model_cfg, label_cfg):
         label_config=label_cfg,
         feature_columns=feature_cols,
         macro_features_enabled=model_cfg.get("macro_features_enabled", True),
-        calibration_mode=model_cfg.get("calibration_mode", "isotonic"),
+        calibration_mode=model_cfg.get("calibration_mode", "none"),
     )
 
 
@@ -508,6 +509,27 @@ def _predict_for_ticker(featured, ticker_info, ctx):
             },
         )
 
+    # Ephemeral training runs sequentially and costs tens of seconds per ticker.
+    # When every ticker falls back at once (e.g. the active model's artifact
+    # contract no longer matches the runtime), the run must still finish inside
+    # the workflow timeout, so tickers beyond the budget degrade to failed HOLD.
+    budget_seconds = float(ctx["model_cfg"].get("ephemeral_budget_seconds", 900))
+    used_seconds = float(ctx.get("ephemeral_seconds_used", 0.0))
+    if budget_seconds > 0 and used_seconds >= budget_seconds:
+        print(
+            f"Ephemeral training budget exhausted ({used_seconds:.0f}s >= "
+            f"{budget_seconds:.0f}s); {code} -> failed HOLD."
+        )
+        return (
+            0.5,
+            False,
+            {
+                "model_version": active.get("version") if active else None,
+                "horizon_days": horizon,
+                "model_error": "ephemeral_time_budget_exceeded",
+            },
+        )
+
     # rollback / auto-fallback: train one ephemeral candidate whose own purged
     # OOS evidence supplies its calibration, thresholds and gate.  No gate from
     # a separately trained surrogate model is reused.
@@ -528,13 +550,19 @@ def _predict_for_ticker(featured, ticker_info, ctx):
     fallback_version = model_store.phase1_ephemeral_model_version(
         fallback_artifact_contract, fallback_gate_contract
     )
-    result, info = phase1.train_ticker_bundle(
-        featured,
-        BACKTEST_GATE_CONFIG,
-        label_cfg,
-        fallback_model_cfg,
-        model_version=fallback_version,
-    )
+    train_started = time.monotonic()
+    try:
+        result, info = phase1.train_ticker_bundle(
+            featured,
+            BACKTEST_GATE_CONFIG,
+            label_cfg,
+            fallback_model_cfg,
+            model_version=fallback_version,
+        )
+    finally:
+        ctx["ephemeral_seconds_used"] = used_seconds + (
+            time.monotonic() - train_started
+        )
     if result is None:
         return (
             0.5,
@@ -1129,6 +1157,7 @@ def main():
         "macro_panel": macro_panel,
         "active": active,
         "saved_model_disabled_reason": saved_model_disabled_reason,
+        "ephemeral_seconds_used": 0.0,
     }
 
     signals = []

@@ -69,7 +69,7 @@ jobs:
           TRADER_MODEL_MODE: "auto"
           TRADER_TARGET_HORIZON_DAYS: "5"
           TRADER_LABEL_MODE: "triple_barrier"
-          TRADER_CALIBRATION_MODE: "isotonic"
+          TRADER_CALIBRATION_MODE: "none"
           TRADER_MACRO_FEATURES_ENABLED: "true"
           # Phase 2: cross-sectional + portfolio snapshot. Shadow mode only —
           # predictions + docs/portfolio_latest.json are produced, but Phase 1
@@ -124,7 +124,7 @@ jobs:
           # active bundle under a different label/feature contract.
           TRADER_TARGET_HORIZON_DAYS: "5"
           TRADER_LABEL_MODE: "triple_barrier"
-          TRADER_CALIBRATION_MODE: "isotonic"
+          TRADER_CALIBRATION_MODE: "none"
           TRADER_MACRO_FEATURES_ENABLED: "true"
         # Publish docs/drift_report.json for the dashboard; alerting (Issue) is
         # handled by daily-watchdog. A breach exit code must not fail core.

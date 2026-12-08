@@ -263,7 +263,7 @@ def train_ticker_bundle(
         label_config=label_config,
         feature_columns=feature_cols,
         macro_features_enabled=model_cfg.get("macro_features_enabled", True),
-        calibration_mode=model_cfg.get("calibration_mode", "isotonic"),
+        calibration_mode=model_cfg.get("calibration_mode", "none"),
     )
     gate_contract = build_phase1_gate_contract(gate_config, artifact_contract)
     canonical_gate_config = gate_contract["gate_config"]
@@ -289,7 +289,7 @@ def train_ticker_bundle(
     calibrator, cal_info = fit_calibrator(
         tuning_oos.get("raw_score"),
         tuning_oos.get("target_class"),
-        mode=model_cfg.get("calibration_mode", "isotonic"),
+        mode=model_cfg.get("calibration_mode", "none"),
         min_rows=int(model_cfg.get("min_calibration_rows", 60)),
     )
 

@@ -24,7 +24,7 @@
 |---|---|---|
 | 日次シグナル | OHLCV取得 → 特徴量 → exact candidate予測 + 保存済みOOSゲート証跡 → 5段階シグナル + ATR出口プラン → LINEダイジェスト | `main.py`, `src/data_loader.py`, `src/model.py`, `src/phase1.py`, `src/backtest.py`, `src/predictor.py`, `src/digest.py`, `src/notifier.py` |
 | Phase 0 計測 | 予測・シグナルを Neon Postgres へ write-through し、翌営業日寄付き→1/5/10営業日目終値の実行可能結果を契約版付きで決済 | `src/execution.py`, `src/db.py`, `src/db_records.py`, `scripts/settle_outcomes.py`, `migrations/` |
-| Phase 1 品質 | 5日トリプルバリアラベル・isotonic較正・マクロ特徴量・exact-candidate holdoutゲート・schema v3永続モデル・atomic切替・ドリフト監視 | `src/labels.py`, `src/calibration.py`, `src/macro.py`, `src/model_store.py`, `src/phase1.py`, `scripts/weekly_model_retrain.py`, `scripts/drift_check.py` |
+| Phase 1 品質 | 5日トリプルバリアラベル・マクロ特徴量（isotonic較正は任意、既定は無効）・exact-candidate holdoutゲート・schema v3永続モデル・atomic切替・ドリフト監視 | `src/labels.py`, `src/calibration.py`, `src/macro.py`, `src/model_store.py`, `src/phase1.py`, `scripts/weekly_model_retrain.py`, `scripts/drift_check.py` |
 | Phase 2 ポートフォリオ（shadow） | 全銘柄横断のクロスセクション・ランカと、リスク制約付きロングオンリー目標建玉の毎朝提案 | `src/universe.py`, `src/cross_section.py`, `src/cs_model.py`, `src/portfolio.py`, `src/portfolio_backtest.py`, `scripts/weekly_cross_section_retrain.py` |
 | Phase 3 UX・堅牢化 | 学習バリアと整合したATR利確/損切/時間出口、約定契約・benchmark coverage付き決済、非重複cohort実績ダッシュボード（`/performance`）、日次ダイジェスト・週次サマリ通知（リトライ付き）、active配線 | `src/predictor.py`, `src/digest.py`, `src/performance.py`, `src/notifier.py`, `scripts/weekly_performance_notify.py`, `web/src/app/performance/` |
 
