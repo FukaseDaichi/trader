@@ -293,7 +293,7 @@ def get_model_runtime_config():
             "TRADER_MODEL_MODE", "auto", {"auto", "legacy", "phase1"}
         ),
         "calibration_mode": _get_env_choice(
-            "TRADER_CALIBRATION_MODE", "isotonic", {"isotonic", "none"}
+            "TRADER_CALIBRATION_MODE", "none", {"isotonic", "none"}
         ),
         "macro_features_enabled": _get_env_bool("TRADER_MACRO_FEATURES_ENABLED", True),
         "model_dir": _get_env_str("TRADER_MODEL_DIR", default_model_dir),

@@ -48,7 +48,7 @@ JPX 営業日判定と休日キャッシュ同期。`is-open`（指定日また�
 
 ### `scripts/weekly_model_retrain.py`
 
-Phase 1の**実学習とatomic配備**: データ更新 → 特徴量 → v2ラベル → 銘柄別exact final LightGBM + tuning-only isotonic較正／閾値選択 + holdout-only KPIゲート → 一意versionの`.staging/`へschema v3 artifactを保存 → 全対象coverage・gate evidence・manifest/checksum検証 → 合格時だけimmutableな`data/models/<version>/`へpromoteし`active_model.json`をatomic更新 → `model_registry`登録 → `docs/weekly_retrain_report.json`と`docs/model_quality.json`を更新。銘柄単位の失敗はレポートへ残すが候補全体をrejectし、前activeを維持する。DB登録失敗はfile pointer provenance付きの安定event IDでoutboxへ待避し、再送時に現在pointerと一致しない古いactivationは適用しない。`state.json`や日次シグナルは更新せず、LINE通知もしない。
+Phase 1の**実学習とatomic配備**: データ更新 → 特徴量 → v2ラベル → 銘柄別exact final LightGBM + tuning-only閾値選択（`TRADER_CALIBRATION_MODE=isotonic`のときだけtuning-only isotonic較正を追加） + holdout-only KPIゲート → 一意versionの`.staging/`へschema v3 artifactを保存 → 全対象coverage・gate evidence・manifest/checksum検証 → 合格時だけimmutableな`data/models/<version>/`へpromoteし`active_model.json`をatomic更新 → `model_registry`登録 → `docs/weekly_retrain_report.json`と`docs/model_quality.json`を更新。銘柄単位の失敗はレポートへ残すが候補全体をrejectし、前activeを維持する。DB登録失敗はfile pointer provenance付きの安定event IDでoutboxへ待避し、再送時に現在pointerと一致しない古いactivationは適用しない。`state.json`や日次シグナルは更新せず、LINE通知もしない。
 
 ### `scripts/drift_check.py`
 
