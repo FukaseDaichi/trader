@@ -167,6 +167,7 @@ uv run python main.py
 | `TRADER_TB_TP_ATR` / `TRADER_TB_SL_ATR` / `TRADER_TB_MAX_DAYS` | トリプルバリアの利確/損切（ATR倍）と時間バリア | `1.5` / `1.0` / `5` |
 | `TRADER_CALIBRATION_MODE` | 確率較正（`isotonic` / `none`）。既定は生スコアをそのまま使う`none` | `none` |
 | `TRADER_MIN_CALIBRATION_ROWS` | 較正に必要な最小OOS行数 | `60` |
+| `TRADER_EPHEMERAL_BUDGET_SECONDS` | 1回の日次実行でephemeral学習に使える合計秒数。超過分の銘柄はfailed HOLD（`0`で無制限） | `900` |
 | `TRADER_MACRO_FEATURES_ENABLED` | マクロ特徴量の有効化 | `true` |
 | `TRADER_MODEL_DIR` / `TRADER_MODEL_ACTIVE_FILE` | モデルartifact保存先とactiveポインタ | `data/models` / `data/models/active_model.json` |
 | `TRADER_DRIFT_MIN_OUTCOMES` / `TRADER_DRIFT_MIN_IC` / `TRADER_DRIFT_MAX_BRIER` / `TRADER_DRIFT_MAX_PSI` | ドリフト検知しきい値 | `30` / `-0.02` / `0.30` / `0.25` |

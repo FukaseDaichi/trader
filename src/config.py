@@ -303,6 +303,10 @@ def get_model_runtime_config():
         "min_calibration_rows": max(
             10, _get_env_int("TRADER_MIN_CALIBRATION_ROWS", 60)
         ),
+        # Wall-clock cap on per-run ephemeral training; 0 disables the cap.
+        "ephemeral_budget_seconds": max(
+            0, _get_env_int("TRADER_EPHEMERAL_BUDGET_SECONDS", 900)
+        ),
     }
 
 
