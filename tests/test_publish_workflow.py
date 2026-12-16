@@ -34,6 +34,7 @@ EXPECTED_PRESERVED = {
     "portfolio_shadow_report.json",
     "performance_detail.json",
     "signal_outcomes_recent.json",
+    "raw_signal_track_record.json",
 }
 
 # Served from web/public via the build instead of the exclude list.

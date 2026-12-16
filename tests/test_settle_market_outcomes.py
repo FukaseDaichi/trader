@@ -220,6 +220,47 @@ def test_main_exits_zero_when_db_disabled_or_table_missing():
         sys.argv = argv
 
 
+def test_track_record_export_runs_after_settle_and_never_fails_main():
+    """The display-only export runs after settlement (success or failure) and
+    an exception inside it still leaves main() == 0."""
+    import src.dashboard as dashboard
+
+    class _Conn:
+        def close(self):
+            pass
+
+    calls = []
+
+    def export_boom():
+        calls.append("export")
+        raise RuntimeError("export exploded")
+
+    saved_export = dashboard.export_raw_signal_track_record
+    argv = sys.argv
+    sys.argv = ["settle_market_outcomes.py"]
+    try:
+        dashboard.export_raw_signal_track_record = export_boom
+        for settle_fn in (
+            lambda conn, since: (calls.append("settle"), (3, 1))[1],
+            lambda conn, since: (_ for _ in ()).throw(ValueError("settle failed")),
+        ):
+            calls.clear()
+            originals = _patch(
+                db_db_enabled=lambda: True,
+                db_connect=lambda: _Conn(),
+                db_market_outcomes_available=lambda conn: True,
+                settle=settle_fn,
+            )
+            try:
+                assert settle_market_outcomes.main() == 0
+            finally:
+                _restore(originals)
+            assert calls[-1] == "export", calls
+    finally:
+        dashboard.export_raw_signal_track_record = saved_export
+        sys.argv = argv
+
+
 def test_resolve_since_prefers_explicit_date_then_lookback():
     originals = _patch(today_jst_iso=lambda: "2026-10-25")
     try:
@@ -237,6 +278,7 @@ ALL_TESTS = [
     test_settle_covers_hold_names_and_isolates_ticker_failures,
     test_refill_updates_only_rows_with_benchmark,
     test_main_exits_zero_when_db_disabled_or_table_missing,
+    test_track_record_export_runs_after_settle_and_never_fails_main,
 ]
 
 

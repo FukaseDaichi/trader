@@ -181,6 +181,7 @@ reliabilityは`signals.prediction_id`から実際にaction生成へ使ったPhas
 | `docs/performance_summary.json` | 実現的中率・コスト前平均リターン・往復コスト控除後H1運用曲線の小型サマリ | 任意（DB 由来、不通時 `available:false`） |
 | `docs/performance_detail.json` | 往復コスト控除後の非重複cohort資産曲線・DD・net Sharpe、rawシグナル品質、約定/会計契約・benchmark coverage | 任意（同上） |
 | `docs/signal_outcomes_recent.json` | 直近の個別シグナル実現結果（最大200行） | 任意（同上） |
+| `docs/raw_signal_track_record.json` | 成績テスト前の判断（`raw_action`）ごとの5営業日実績（`signals` × `market_outcomes`、全銘柄合算と銘柄別）。表示専用 | 任意（DB 由来。不通・空結果は前回ファイルを保持） |
 | `docs/model_quality.json` | Phase 1 モデル品質 + ドリフト overlay | 任意 |
 | `docs/portfolio_latest.json` | 今日の目標建玉 snapshot | 任意 |
 | `docs/portfolio_backtest.json` | 週次ポートフォリオ・バックテスト | 任意 |

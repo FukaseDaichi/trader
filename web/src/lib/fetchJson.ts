@@ -1,4 +1,8 @@
-import { DashboardIndexData, TickerDetailData } from "../types";
+import {
+  DashboardIndexData,
+  RawSignalTrackRecord,
+  TickerDetailData,
+} from "../types";
 
 export async function fetchJson<T>(
   path: string,
@@ -48,5 +52,22 @@ export function isTickerDetail(v: unknown): v is TickerDetailData {
     typeof o.ticker === "string" &&
     Array.isArray(o.data) &&
     Array.isArray(o.signals)
+  );
+}
+
+// Optional contract: docs/raw_signal_track_record.json. Beyond `available`, the
+// card dereferences `by_action` only when available is true.
+export function isRawSignalTrackRecord(
+  v: unknown,
+): v is RawSignalTrackRecord {
+  if (!isAvailablePayload(v)) return false;
+  if (!v.available) return true;
+  const o = v as { by_action?: unknown; by_ticker?: unknown };
+  return (
+    typeof o.by_action === "object" &&
+    o.by_action !== null &&
+    !Array.isArray(o.by_action) &&
+    (o.by_ticker === undefined ||
+      (typeof o.by_ticker === "object" && o.by_ticker !== null))
   );
 }

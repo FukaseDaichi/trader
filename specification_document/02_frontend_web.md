@@ -14,7 +14,7 @@
 - **売買色**: 買い=赤系（`red`/`orange`）、売り=青系（`blue`/`cyan`）。**緑（`emerald`）は健全性専用**（成績テスト合格・モデル健康診断「良好」・active モードピル）。例外として StockChart の MA60 線とそのトグル/凡例（`#4ade80` = green-400）はチャート用パレットとして許容
 - **アクション表示名**: `BUY`=買い / `MILD_BUY`=やや買い / `HOLD`=**様子見** / `MILD_SELL`=やや売り / `SELL`=売り。表示トークン（ラベル・バッジ色・行ティント・バー色・カード枠）は `lib/signal.ts` の `ACTION_STYLE` が単一ソース
 - **ヒーロー掲載条件**: `gate_passed && action !== "HOLD"`（成績テスト合格の売買サインのみ）。0件なら「今日は様子見の日」
-- **専門用語**: 本文・列ヘッダの用語は `<Term k="...">` ツールチップで説明（辞書は `lib/glossary.ts`、22語）。`<Term>` は `<Link>` の内側に置かない（タップ競合）
+- **専門用語**: 本文・列ヘッダの用語は `<Term k="...">` ツールチップで説明（辞書は `lib/glossary.ts`、26語）。`<Term>` は `<Link>` の内側に置かない（タップ競合）
 
 ## データ取得
 
@@ -23,7 +23,7 @@
 | 画面/部品 | 読み込み先 | 契約 |
 |---|---|---|
 | ホーム `app/page.tsx` | `dashboard_index.json` | 必須 |
-| 銘柄詳細 `app/stocks/[ticker]/StockDetailContent.tsx` | `tickers/{code}.json` + `signal_outcomes_recent.json` | 必須 + 任意（結果列のみ縮退） |
+| 銘柄詳細 `app/stocks/[ticker]/StockDetailContent.tsx` | `tickers/{code}.json` + `signal_outcomes_recent.json` + `raw_signal_track_record.json` | 必須 + 任意（結果列・「この判断の実績」カードのみ縮退） |
 | `SiteHeader`（MoodPill） | `curation/macro_latest.json` | 任意（欠損でピル非表示） |
 | `PerformanceCard` / `PerformanceHeadline` | `performance_summary.json` | 任意 |
 | `ModelQualityCard` | `model_quality.json` | 任意 |
@@ -58,7 +58,7 @@
 
 - ヘッダ行: 銘柄名・コード・最新終値・前日比 + 判断バッジ + 成績テスト合否ピル
 - 左2/3: `StockChart`（ローソク足 + MA トグル + 出来高 + RSI。既定レンジ3ヶ月、RSI 30 ラインは売り側カラー `#06b6d4`）
-- 右1/3: `SignalNarrative`（AIのひとこと: action/gate/閾値から日本語文を自動合成。買いサイン時は「買ってよい上限」「撤退ライン」）、`ThresholdGauge`(今日の確率が判断ラインのどこか)、これまでのサインと結果（`signal_outcomes_recent.json` の実現リターン・○×を日付突合で表示）
+- 右1/3: `SignalNarrative`（AIのひとこと: action/gate/閾値から日本語文を自動合成。買いサイン時は「買ってよい上限」「撤退ライン」）、`RawTrackRecord`（この判断の実績: 今日の成績テスト前の判断（`raw_action`、無ければ `action`）が過去に出たあと5営業日の TOPIX 比平均・TOPIX に勝った割合・偶然との区別を、全銘柄合算とこの銘柄で表示。区別は日次平均系列のブロック・ブートストラップ片側90%で「プラスと言える／マイナスと言える／偶然と区別できない／データ不足（20日未満）」。成績テスト前の判断であり、売買シグナルの成績ではないと明記）、`ThresholdGauge`(今日の確率が判断ラインのどこか)、これまでのサインと結果（`signal_outcomes_recent.json` の実現リターン・○×を日付突合で表示）
 
 ## コンポーネント
 
@@ -69,6 +69,7 @@
 | `components/TodayHero.tsx` | 今日のAI判断ヒーロー |
 | `components/StockExplorer.tsx` | 検索+絞り込み+並び替え+全銘柄リスト |
 | `components/SignalNarrative.tsx` | AIのひとこと（シグナル説明文の自動合成） |
+| `components/RawTrackRecord.tsx` | この判断の実績（成績テスト前の判断ごとの実績。`raw_signal_track_record.json`） |
 | `components/ThresholdGauge.tsx` | 判断ラインゲージ |
 | `components/StockChart.tsx` | 価格・出来高・RSI 描画。**空データガード実装済み** |
 | `components/PerformanceCard.tsx` | ホーム用スリム成績カード |
@@ -80,7 +81,7 @@
 | `components/GlossaryAccordion.tsx` | 用語集アコーディオン |
 | `lib/fetchJson.ts` | fetch + ランタイム型ガード共通化（`isAvailablePayload` 等） |
 | `lib/signal.ts` | 表示トークン単一ソース（`ACTION_STYLE`・ラベル・色・ゲートピル・価格/前日比フォーマッタ） |
-| `lib/glossary.ts` | 用語辞書（22語、コピー確定版） |
+| `lib/glossary.ts` | 用語辞書（26語、コピー確定版） |
 | `lib/search.ts` | 検索正規化（NFKC+カナ→かな折りたたみ）と `matchesTicker` |
 | `lib/indicators.ts` | やさしい指標ラベル（RSI→過熱感 等） |
 | `types/index.ts` | ダッシュボード JSON の TypeScript 型（`PerformanceDetail` / `SignalOutcomeRow` / `prev_close` / `change_pct` 含む） |
