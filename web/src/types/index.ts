@@ -268,6 +268,37 @@ export interface SignalOutcomesRecent {
   contract_coverage?: ContractCoverage;
   rows?: SignalOutcomeRow[];
 }
+export type RawTrackRecordVerdict =
+  | "positive"
+  | "negative"
+  | "inconclusive"
+  | "insufficient";
+
+export interface RawTrackRecordGroup {
+  n: number;
+  n_dates: number;
+  win_rate: number | null;
+  avg_ret: number | null;
+  avg_excess: number | null;
+  excess_win_rate: number | null;
+  excess_lower: number | null;
+  excess_upper: number | null;
+  verdict: RawTrackRecordVerdict;
+}
+
+/** docs/raw_signal_track_record.json — 成績テスト前の判断ごとの実績(表示専用・任意契約) */
+export interface RawSignalTrackRecord {
+  available: boolean;
+  reason?: string;
+  generated_at?: string;
+  horizon_days?: number;
+  window_start?: string;
+  window_end?: string;
+  min_dates?: number;
+  excluded_outliers?: number;
+  by_action?: Partial<Record<SignalAction, RawTrackRecordGroup>>;
+  by_ticker?: Record<string, Partial<Record<SignalAction, RawTrackRecordGroup>>>;
+}
 export interface MacroLatest { market_bias?: string; as_of?: string; summary?: string; }
 
 export type PortfolioDiffType = "new" | "increase" | "decrease" | "exit" | "hold";

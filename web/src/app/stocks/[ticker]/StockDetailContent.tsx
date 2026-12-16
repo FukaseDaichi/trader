@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import {
+  RawSignalTrackRecord,
   SignalOutcomeRow,
   SignalOutcomesRecent,
   TickerDetailData,
 } from "../../../types";
 import StockChart from "../../../components/StockChart";
 import SignalNarrative from "../../../components/SignalNarrative";
+import RawTrackRecord from "../../../components/RawTrackRecord";
 import ThresholdGauge from "../../../components/ThresholdGauge";
 import SiteHeader from "../../../components/SiteHeader";
 import SiteFooter from "../../../components/SiteFooter";
@@ -27,6 +29,7 @@ import {
 import {
   fetchJson,
   isAvailablePayload,
+  isRawSignalTrackRecord,
   isTickerDetail,
 } from "../../../lib/fetchJson";
 
@@ -44,6 +47,7 @@ export default function StockDetailContent({ ticker }: Props) {
 
   const [data, setData] = useState<TickerDetailData | null>(null);
   const [outcomes, setOutcomes] = useState<SignalOutcomesRecent | null>(null);
+  const [trackRecord, setTrackRecord] = useState<RawSignalTrackRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -59,6 +63,10 @@ export default function StockDetailContent({ ticker }: Props) {
       `${basePath}/signal_outcomes_recent.json`,
       (v): v is SignalOutcomesRecent => isAvailablePayload(v),
     ).then(setOutcomes);
+    fetchJson<RawSignalTrackRecord>(
+      `${basePath}/raw_signal_track_record.json`,
+      isRawSignalTrackRecord,
+    ).then(setTrackRecord);
   }, [tickerCode]);
 
   const outcomeByDate = useMemo(() => {
@@ -143,7 +151,14 @@ export default function StockDetailContent({ ticker }: Props) {
 
           <div className="space-y-6">
             {latestSignal ? (
-              <SignalNarrative signal={latestSignal} />
+              <>
+                <SignalNarrative signal={latestSignal} />
+                <RawTrackRecord
+                  record={trackRecord}
+                  ticker={tickerCode}
+                  signal={latestSignal}
+                />
+              </>
             ) : (
               <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-slate-500">
                 本日のシグナルはありません。

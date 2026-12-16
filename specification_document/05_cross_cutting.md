@@ -88,6 +88,7 @@ Phase 1の`feature_schema_hash`は列名と順序の契約である。同じ列�
 | `performance_summary.json` | 任意 | `main.py` + settle | 実現的中率・平均リターン・DB 容量警告 |
 | `performance_detail.json` | 任意 | settle / `main.py` | equity_curve（strategy/benchmark）・drawdown・rolling・reliability（契約は下記） |
 | `signal_outcomes_recent.json` | 任意 | settle / `main.py` | 直近実現結果（最大200行） |
+| `raw_signal_track_record.json` | 任意 | `settle_market_outcomes.py` | 成績テスト前の判断ごとの5営業日実績（`by_action` / `by_ticker` の `n`・`n_dates`・`avg_ret`・`avg_excess`・`win_rate`・`excess_win_rate`・`excess_lower`/`excess_upper`・`verdict`）。日付単位で20日未満は数値なしの `insufficient`、\|realized_ret\| ≥ 50% は分割跨ぎとして除外し `excluded_outliers` に計上。表示専用で、シグナル・KPIゲート・通知・Phase 2 は読まない |
 | `model_quality.json` | 任意 | `main.py` / 週次再学習 | runtime互換性・manifest検証済みPhase 1モデル品質 + ドリフトoverlay。不整合はunavailable |
 | `drift_report.json` | 内部 | `drift_check.py` | runtime互換性・manifest検証後のsignal-linked Phase 1 IC/Brier/PSIドリフト。参考値の `all_predictions`（`market_outcomes` ベース、判定に不使用） |
 | `portfolio_latest.json` | 任意 | `main.py` | 今日の目標建玉（positions / diff_summary / gross / expected_vol / mode / model_version） |

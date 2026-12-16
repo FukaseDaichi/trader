@@ -1123,6 +1123,48 @@ def insert_market_outcomes(conn, rows: list[dict]) -> int:
     return len(rows)
 
 
+def fetch_raw_signal_outcome_rows(
+    conn, horizon_days: int = 5, history_days: int = 180
+) -> list[dict]:
+    """Pre-gate judgment of every signal joined to its realized market outcome.
+
+    Read-only, evaluation/display only: one row per (ticker, as_of_date) with
+    the Phase 1 raw action (``raw_action``, falling back to ``action``) and the
+    contract-v2 ``market_outcomes`` return for ``horizon_days``. When several
+    runs share an as-of date (a stale-data rerun), the latest run wins. Rows
+    without a same-basis benchmark are skipped so every row has an excess
+    return.
+    """
+    from psycopg.rows import dict_row
+    from .execution import EXECUTION_CONTRACT_VERSION
+
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(
+            "SELECT DISTINCT ON (s.ticker, s.as_of_date)"
+            " s.ticker, s.as_of_date, s.run_date,"
+            " COALESCE(s.raw_action, s.action) AS raw_action,"
+            " m.realized_ret, m.excess_ret, m.benchmark_basis"
+            " FROM signals s"
+            " JOIN market_outcomes m"
+            "   ON m.ticker = s.ticker AND m.market_as_of_date = s.as_of_date"
+            "  AND m.horizon_days = %(h)s AND m.contract_version = %(contract)s"
+            " WHERE s.as_of_date >= (CURRENT_DATE - %(d)s::int)"
+            "   AND m.excess_ret IS NOT NULL"
+            " ORDER BY s.ticker, s.as_of_date, s.run_date DESC",
+            {
+                "h": horizon_days,
+                "d": history_days,
+                "contract": EXECUTION_CONTRACT_VERSION,
+            },
+        )
+        rows = cur.fetchall()
+    for row in rows:
+        for key in ("as_of_date", "run_date"):
+            if row.get(key) is not None:
+                row[key] = str(row[key])
+    return rows
+
+
 def fetch_market_outcomes_missing_benchmark(conn) -> list[dict]:
     """Contract-v2 market outcomes whose same-basis benchmark is still NULL."""
     from psycopg.rows import dict_row

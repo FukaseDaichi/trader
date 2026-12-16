@@ -25,6 +25,9 @@ Usage:
 The daily workflow passes --lookback-days so the step stays short and pairs
 that can never settle (no parquet / missing as-of row) age out of the scan.
 
+After settling, refreshes docs/raw_signal_track_record.json (the dashboard's
+display-only track record of each pre-gate judgment) from the same ledger.
+
 Always exits 0: DB disabled / unreachable, migration 0005 not applied, or any
 other error is logged and skipped so the daily run is never affected.
 """
@@ -238,7 +241,25 @@ def main() -> int:
         print(f"Market settlement failed (ignored): {type(exc).__name__}: {exc}")
     finally:
         conn.close()
+    _export_raw_signal_track_record()
     return 0
+
+
+def _export_raw_signal_track_record() -> None:
+    """Refresh docs/raw_signal_track_record.json from the freshly settled ledger.
+
+    Display only (dashboard "この判断の実績"). Uses its own connection so a
+    failed settlement transaction cannot leak into it; never raises.
+    """
+    try:
+        from src import dashboard
+
+        dashboard.export_raw_signal_track_record()
+    except Exception as exc:  # noqa: BLE001
+        print(
+            "Raw signal track record export failed (ignored): "
+            f"{type(exc).__name__}: {exc}"
+        )
 
 
 if __name__ == "__main__":

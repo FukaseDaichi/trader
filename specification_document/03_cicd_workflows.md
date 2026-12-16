@@ -73,7 +73,7 @@ branch protection / required status checks は使わない。required checks は
 
 publish workflow は `docs/dashboard_index.json` と `docs/tickers/` を `web/public/` へコピー → `npm ci` → `npm run build:prod` → `web/out/` を `docs/` へ `rsync --delete` します。
 
-rsync の `--exclude` リストには、パイプラインが `docs/` 直下に書く**すべての**データ JSON（`state.json`、`backtest_report.json`、`performance_summary.json`、`performance_detail.json`、`signal_outcomes_recent.json`、`model_quality.json`、`drift_report.json`、`portfolio_latest.json`、`portfolio_backtest.json`、`portfolio_shadow_report.json`、`cs_model_quality.json`、監査系レポート、`curation/`、`CNAME`、`.nojekyll` 等）が登録されています。
+rsync の `--exclude` リストには、パイプラインが `docs/` 直下に書く**すべての**データ JSON（`state.json`、`backtest_report.json`、`performance_summary.json`、`performance_detail.json`、`signal_outcomes_recent.json`、`raw_signal_track_record.json`、`model_quality.json`、`drift_report.json`、`portfolio_latest.json`、`portfolio_backtest.json`、`portfolio_shadow_report.json`、`cs_model_quality.json`、監査系レポート、`curation/`、`CNAME`、`.nojekyll` 等）が登録されています。
 
 **重要**: `docs/` 直下に新しいデータファイルを追加する場合は、必ずこの exclude リストにも追加すること。漏れると次回 publish で削除されます。`tests/test_publish_workflow.py` がコード側の出力と exclude リストの整合を再発防止ガードとして検査します。
 

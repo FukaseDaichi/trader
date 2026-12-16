@@ -47,6 +47,7 @@ LEGACY_HISTORY_FILE = DOCS_DIR / "history_data.json"
 PERFORMANCE_FILE = DOCS_DIR / "performance_summary.json"
 PERFORMANCE_DETAIL_FILE = DOCS_DIR / "performance_detail.json"
 SIGNAL_OUTCOMES_RECENT_FILE = DOCS_DIR / "signal_outcomes_recent.json"
+RAW_SIGNAL_TRACK_RECORD_FILE = DOCS_DIR / "raw_signal_track_record.json"
 MODEL_QUALITY_FILE = DOCS_DIR / "model_quality.json"
 DRIFT_REPORT_FILE = DOCS_DIR / "drift_report.json"
 PORTFOLIO_LATEST_FILE = DOCS_DIR / "portfolio_latest.json"
@@ -737,6 +738,225 @@ def export_signal_outcomes_recent():
         )
     finally:
         conn.close()
+
+
+RAW_TRACK_RECORD_ACTIONS = ("BUY", "MILD_BUY", "HOLD", "MILD_SELL", "SELL")
+RAW_TRACK_RECORD_HORIZON = 5
+RAW_TRACK_RECORD_HISTORY_DAYS = 180
+# A group needs this many distinct market dates before any number is shown.
+RAW_TRACK_RECORD_MIN_DATES = 20
+# |realized_ret| at or above this is treated as a corporate-action artefact
+# (e.g. a split settled across the adjustment) and excluded from every group.
+RAW_TRACK_RECORD_OUTLIER_ABS_RET = 0.5
+RAW_TRACK_RECORD_CONFIDENCE = 0.90
+RAW_TRACK_RECORD_BOOTSTRAP_SAMPLES = 2000
+
+
+def _round_or_none(value, digits: int = 6):
+    if value is None:
+        return None
+    value = float(value)
+    if not math.isfinite(value):
+        return None
+    return round(value, digits)
+
+
+def _raw_track_record_group(rows: list[dict], horizon_days: int) -> dict:
+    """Summary + chance verdict for one (action) or (ticker, action) group.
+
+    The verdict works on the date-averaged excess series (names on the same
+    date share market moves, so rows are not independent) with the same
+    circular block bootstrap the KPI gate uses, applied to both tails.
+    """
+    from .backtest import _block_bootstrap_mean_lower_bound
+
+    n = len(rows)
+    by_date: dict[str, list[float]] = {}
+    for row in rows:
+        by_date.setdefault(row["as_of_date"], []).append(row["excess_ret"])
+    n_dates = len(by_date)
+    group = {"n": n, "n_dates": n_dates}
+    if n_dates < RAW_TRACK_RECORD_MIN_DATES:
+        group.update(
+            {
+                "win_rate": None,
+                "avg_ret": None,
+                "avg_excess": None,
+                "excess_win_rate": None,
+                "excess_lower": None,
+                "excess_upper": None,
+                "verdict": "insufficient",
+            }
+        )
+        return group
+
+    realized = [row["realized_ret"] for row in rows]
+    excess = [row["excess_ret"] for row in rows]
+    daily = [float(np.mean(by_date[d])) for d in sorted(by_date)]
+    block = max(1, int(horizon_days))
+    lower = _block_bootstrap_mean_lower_bound(
+        daily,
+        block_days=block,
+        n_samples=RAW_TRACK_RECORD_BOOTSTRAP_SAMPLES,
+        confidence=RAW_TRACK_RECORD_CONFIDENCE,
+    )
+    neg_lower = _block_bootstrap_mean_lower_bound(
+        [-v for v in daily],
+        block_days=block,
+        n_samples=RAW_TRACK_RECORD_BOOTSTRAP_SAMPLES,
+        confidence=RAW_TRACK_RECORD_CONFIDENCE,
+    )
+    upper = None if neg_lower is None else -neg_lower
+    if lower is None or upper is None:
+        verdict = "insufficient"
+    elif lower > 0:
+        verdict = "positive"
+    elif upper < 0:
+        verdict = "negative"
+    else:
+        verdict = "inconclusive"
+    group.update(
+        {
+            "win_rate": _round_or_none(np.mean([r > 0 for r in realized]), 4),
+            "avg_ret": _round_or_none(np.mean(realized)),
+            "avg_excess": _round_or_none(np.mean(excess)),
+            "excess_win_rate": _round_or_none(np.mean([e > 0 for e in excess]), 4),
+            "excess_lower": _round_or_none(lower),
+            "excess_upper": _round_or_none(upper),
+            "verdict": verdict,
+        }
+    )
+    return group
+
+
+def build_raw_signal_track_record(
+    rows: list[dict], horizon_days: int = RAW_TRACK_RECORD_HORIZON
+) -> dict:
+    """Aggregate pre-gate judgments into the dashboard track-record payload.
+
+    Pure function (no I/O). ``rows`` come from
+    ``db.fetch_raw_signal_outcome_rows``. Unknown actions, non-finite values
+    and corporate-action outliers are dropped; the outlier count is reported.
+    """
+    clean: list[dict] = []
+    excluded_outliers = 0
+    for row in rows:
+        action = row.get("raw_action")
+        ticker = row.get("ticker")
+        as_of = row.get("as_of_date")
+        if action not in RAW_TRACK_RECORD_ACTIONS or not ticker or not as_of:
+            continue
+        try:
+            realized = float(row.get("realized_ret"))
+            excess = float(row.get("excess_ret"))
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(realized) and math.isfinite(excess)):
+            continue
+        if abs(realized) >= RAW_TRACK_RECORD_OUTLIER_ABS_RET:
+            excluded_outliers += 1
+            continue
+        clean.append(
+            {
+                "ticker": ticker,
+                "as_of_date": str(as_of),
+                "raw_action": action,
+                "realized_ret": realized,
+                "excess_ret": excess,
+                "benchmark_basis": row.get("benchmark_basis"),
+            }
+        )
+
+    if not clean:
+        return {"available": False, "reason": "insufficient_data"}
+
+    by_action: dict[str, dict] = {}
+    for action in RAW_TRACK_RECORD_ACTIONS:
+        group_rows = [r for r in clean if r["raw_action"] == action]
+        if group_rows:
+            by_action[action] = _raw_track_record_group(group_rows, horizon_days)
+
+    by_ticker: dict[str, dict[str, dict]] = {}
+    for ticker in sorted({r["ticker"] for r in clean}):
+        ticker_rows = [r for r in clean if r["ticker"] == ticker]
+        groups = {}
+        for action in RAW_TRACK_RECORD_ACTIONS:
+            group_rows = [r for r in ticker_rows if r["raw_action"] == action]
+            if group_rows:
+                groups[action] = _raw_track_record_group(group_rows, horizon_days)
+        by_ticker[ticker] = groups
+
+    dates = sorted({r["as_of_date"] for r in clean})
+    bases = sorted({r["benchmark_basis"] for r in clean if r["benchmark_basis"]})
+    return {
+        "available": True,
+        "horizon_days": int(horizon_days),
+        "contract_version": EXECUTION_CONTRACT_VERSION,
+        "benchmark_basis": bases[0] if len(bases) == 1 else bases,
+        "window_start": dates[0],
+        "window_end": dates[-1],
+        "min_dates": RAW_TRACK_RECORD_MIN_DATES,
+        "confidence": RAW_TRACK_RECORD_CONFIDENCE,
+        "excluded_outliers": excluded_outliers,
+        "by_action": by_action,
+        "by_ticker": by_ticker,
+    }
+
+
+def export_raw_signal_track_record(conn=None) -> None:
+    """Write docs/raw_signal_track_record.json (display only).
+
+    Best-effort and never raises: with the DB disabled or unreachable, or on
+    any query error, the last-good file is kept (an ``available: false``
+    marker is written only when no file exists yet). Signals, the KPI gate,
+    notifications and Phase 2 never read this file.
+    """
+    now_str = datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S")
+
+    def _mark_unavailable(reason: str) -> None:
+        if not RAW_SIGNAL_TRACK_RECORD_FILE.exists():
+            _atomic_write_json(
+                RAW_SIGNAL_TRACK_RECORD_FILE,
+                {"available": False, "reason": reason, "generated_at": now_str},
+                indent=2,
+            )
+
+    try:
+        own_conn = conn is None
+        if own_conn:
+            if not db.db_enabled():
+                _mark_unavailable("db_disabled")
+                return
+            try:
+                conn = db.connect()
+            except Exception as exc:  # noqa: BLE001
+                print(
+                    "raw_signal_track_record: DB unreachable "
+                    f"({type(exc).__name__}); leaving file as-is."
+                )
+                _mark_unavailable("db_unreachable")
+                return
+        try:
+            rows = db.fetch_raw_signal_outcome_rows(
+                conn,
+                horizon_days=RAW_TRACK_RECORD_HORIZON,
+                history_days=RAW_TRACK_RECORD_HISTORY_DAYS,
+            )
+        finally:
+            if own_conn:
+                conn.close()
+        payload = build_raw_signal_track_record(rows)
+        payload["generated_at"] = now_str
+        if not payload.get("available") and RAW_SIGNAL_TRACK_RECORD_FILE.exists():
+            print("raw_signal_track_record: no usable rows; leaving file as-is.")
+            return
+        _atomic_write_json(RAW_SIGNAL_TRACK_RECORD_FILE, payload, indent=2)
+        print(f"Raw signal track record exported to {RAW_SIGNAL_TRACK_RECORD_FILE}")
+    except Exception as exc:  # noqa: BLE001 — display only; never fail the caller
+        print(
+            "raw_signal_track_record export failed (ignored): "
+            f"{type(exc).__name__}: {exc}"
+        )
 
 
 def _median(values):
