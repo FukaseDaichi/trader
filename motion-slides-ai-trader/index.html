@@ -549,15 +549,20 @@ kit.slide('cover', {
       '<p class="sub">毎朝、上がりそうな日本株を LINE で教えてくれる。<br>……はずだった</p></div>');
     g.append(w);
     this.eye = w.children[0].style; this.name = w.children[1]; this.sub = w.children[2].style;
-    const ph = kit.h('<div class="panel" style="left:1270px;top:170px;width:510px;height:740px;border-radius:52px;padding:44px 36px">' +
-      '<div class="chip" style="position:relative;font-size:28px">LINE ・ 朝のお知らせ</div>' +
-      '<div style="margin-top:44px;display:flex;flex-direction:column;gap:26px;align-items:flex-start">' +
-      '<p style="margin:0;padding:20px 26px;border-radius:26px;background:var(--ground);font-size:32px;line-height:1.4">おはよう！<br>今日の「買い」は…</p>' +
-      '<p class="acc" style="margin:0;padding:10px 36px;border-radius:26px;background:var(--ground);font-size:120px;font-weight:700;line-height:1.3">なし</p>' +
-      '<p style="margin:0;padding:16px 26px;border-radius:26px;background:var(--ground);font-size:28px">（12月8日から、ずっと）</p></div></div>');
+    const bub = 'margin:0;background:#FFFFFF;color:#111111;border-radius:6px 28px 28px 28px;box-shadow:0 2px 4px rgba(0,0,0,.08)';
+    const ph = kit.h('<div style="position:absolute;left:1270px;top:150px;width:510px;height:780px;box-sizing:border-box;border-radius:56px;border:12px solid #1E1E1E;background:#8CABD9;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.18)">' +
+      '<div style="height:96px;background:#06C755;color:#FFFFFF;display:flex;align-items:center;gap:16px;padding:0 28px;font-size:32px;font-weight:700">' +
+      '<span style="font-size:36px">‹</span><span>AI株トレーダー</span></div>' +
+      '<p style="margin:22px auto 0;width:max-content;padding:4px 18px;border-radius:999px;background:rgba(0,0,0,.18);color:#FFFFFF;font-size:22px">今日 7:00</p>' +
+      '<div style="margin:22px 0 0 96px;display:flex;flex-direction:column;gap:20px;align-items:flex-start">' +
+      '<p style="' + bub + ';padding:18px 24px;font-size:30px;line-height:1.4">おはよう！<br>今日の「買い」は…</p>' +
+      '<p style="' + bub + ';padding:6px 34px;font-size:116px;font-weight:700;line-height:1.3;color:#F24B4B">なし</p>' +
+      '<p style="' + bub + ';padding:14px 22px;font-size:26px">（12月8日から、ずっと）</p></div>' +
+      '<div style="position:absolute;left:22px;top:176px;width:60px;height:60px;border-radius:50%;background:#06C755;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">AI</div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#FFFFFF;display:flex;align-items:center;padding:0 24px"><div style="flex:1;height:48px;border-radius:24px;background:#F0F1F4"></div></div></div>');
     g.append(ph);
     this.ph = ph.style;
-    this.b = [...ph.children[1].children].map(e => e.style);
+    this.b = [...ph.children[2].children].map(e => e.style);
   },
   render(t) {
     const T = t + 0.6;
@@ -577,7 +582,7 @@ kit.slide('cover', {
 // 2. ねらい -----------------------------------------------------------------
 const AIM = [
   ['ねらう', '約1週間で上がる株', 'これから5営業日のうちに値上がりしそうな日本株'],
-  ['教える', '朝の LINE 1通', '取引が始まる前に届く。多くても5銘柄まで'],
+  ['教えてもらう', '朝の LINE 1通', '取引が始まる前に届く。多くても5銘柄まで'],
   ['出口も決める', '利確・損切り・期限', '「ここで売る」を買う前に3つ決めておく'],
 ];
 kit.slide('aim', {
@@ -585,7 +590,7 @@ kit.slide('aim', {
   stops: [1.6, 4.6, 6.2],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'ねらい', '約1週間で上がりそうな株を、毎朝こっそり教える');
+    this.head = head(g, 'ねらい', '上がる株を毎朝教えてもらって、爆益！', 68);
     this.cards = AIM.map(([a, b, c], i) => {
       const p = kit.h('<div class="panel" style="left:' + (140 + i * 560) + 'px;top:320px;width:520px;height:320px;display:flex;flex-direction:column;gap:18px">' +
         '<p class="eyebrow" style="margin:0"></p><p style="margin:0;font-size:46px;font-weight:700;line-height:1.3"></p><p class="sub" style="margin:0;font-size:30px"></p></div>');
@@ -593,9 +598,11 @@ kit.slide('aim', {
       g.append(p);
       return p.style;
     });
-    this.n1 = text(g, 'sub', 'left:140px;top:760px;width:1640px', '発注はしない。ボタンを押すのは人間').style;
-    this.n2 = text(g, 'sub acc', 'left:140px;top:840px;width:1640px', '※「年利◯%」という目標は、じつは無い。あるのは合格ラインだけ').style;
-    this.n1.fontWeight = 700;
+    this.n1 = text(g, 'sub', 'left:140px;top:720px;width:1640px', 'いまは、最後のボタンだけ人間が押す。でも……').style;
+    const d = kit.h('<div class="words" style="left:140px;top:800px;width:1640px;gap:6px">' +
+      '<p class="eyebrow">でっかい夢</p><p class="line acc" style="font-size:76px">最終的には、売り買いまで完全自動化！</p></div>');
+    g.append(d);
+    this.n2 = d.style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
@@ -611,12 +618,12 @@ kit.slide('aim', {
 
 // 3. 野球チーム -------------------------------------------------------------
 const TEAM = [
-  ['発掘', 'スカウト', '2週間に1回、AIが候補を最大3社さがす'],
-  ['選抜', '1軍選抜', '毎日採点して、ベンチと入れ替える'],
-  ['予想', 'バッター', '「5日で上がる確率」をAIが出す'],
-  ['審判', '審判', '過去テストに落ちたら、強制で見送り'],
-  ['通知', 'LINE通知', '受かった「買い」だけ朝に届く'],
-  ['採点', '答え合わせ', '結果を毎日記録。土曜に学習し直す'],
+  ['スカウト', 'スカウト', '良さそうな会社を見つけて、2軍に入れる'],
+  ['選抜', '1軍選抜', '毎日採点して、2軍と入れ替え'],
+  ['AI', 'AI（予想）', '過去の結果から「この株、上がりそう？」を考える'],
+  ['審判', '審判', '本当に勝てそうか判断。まぐれっぽければ強制ではじく'],
+  ['LINE', 'LINEで通知', '本当に良さそうなら、LINE で知らせる'],
+  ['採点', '答え合わせ', '毎日記録して、土曜に「どうだったか」採点する'],
 ];
 kit.slide('team', {
   title: '野球チーム',
@@ -625,15 +632,16 @@ kit.slide('team', {
     const g = ground();
     this.head = head(g, '仕組み', '野球チームだと思ってください', 64, 1000);
     this.ring = parts.ring(kit, { cx: 540, cy: 640, r: 270, labels: TEAM.map(r => r[0]) });
+    this.ring.root.querySelectorAll('.ring-node').forEach(n => { if (n.textContent.length > 2) n.style.fontSize = '38px'; });
     g.append(this.ring.root);
     this.rows = TEAM.map(([, name, desc], i) => {
-      const w = kit.h('<div class="words" style="left:1020px;top:' + (230 + i * 118) + 'px;width:800px;gap:4px">' +
-        '<p style="font-size:36px;font-weight:700"></p><p class="sub" style="font-size:28px"></p></div>');
-      w.children[0].textContent = (i + 1) + '. ' + name; w.children[1].textContent = desc;
+      const w = kit.h('<div class="words" style="left:1000px;top:' + (220 + i * 120) + 'px;width:860px;gap:4px">' +
+        '<p style="font-size:40px;font-weight:700"></p><p class="sub" style="font-size:30px"></p></div>');
+      w.children[0].textContent = '①②③④⑤⑥'[i] + ' ' + name; w.children[1].textContent = desc;
       g.append(w);
       return w.style;
     });
-    this.foot = text(g, 'sub acc', 'left:1020px;top:960px;width:800px', 'これを毎営業日、全自動でぐるぐる回す').style;
+    this.foot = text(g, 'sub acc', 'left:1000px;top:965px;width:860px', 'これを毎営業日、全自動でぐるぐる回す').style;
     this.foot.fontWeight = 700;
   },
   render(t) {
@@ -650,23 +658,23 @@ kit.slide('team', {
       const a = t0 + i * lap / n;
       const o = fade(s, t, a, 24);
       const dim = seg(t, a + 1.3, a + 1.8) * (1 - eio(seg(t, 9.6, 10.2)));
-      s.opacity = o * lerp(1, 0.5, i === n - 1 ? 0 : dim);
+      s.opacity = o * lerp(1, 0.6, i === n - 1 ? 0 : dim);
     });
     fade(this.foot, t, 9.8, 24);
   },
 });
 
-// 4. 1軍とベンチ ------------------------------------------------------------
+// 4. 1軍と2軍 ------------------------------------------------------------
 const RO = { left: 140, top: 350, pitch: 76, size: 54 };
 const RO_UP = 3, RO_DOWN = 44, RO_BENCH_TOP = 850;
 kit.slide('roster', {
-  title: '1軍とベンチ',
+  title: '1軍と2軍',
   stops: [2.2, 5.2, 6.6],
   init(kit) {
     const g = ground();
-    this.head = head(g, '1軍選抜', '1軍50社 ＋ ベンチ10社。入れ替えは1日2社まで');
+    this.head = head(g, '1軍選抜', '1軍50社 ＋ 2軍10社。入れ替えは1日2社まで');
     this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '1軍（AIに予想してもらえる50社）').style;
-    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', 'ベンチ（候補リストの残り10社）').style;
+    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', '2軍（候補リストの残り10社）').style;
     this.top = dotGrid(g, { left: RO.left, top: RO.top, cols: 10, n: 50, pitch: RO.pitch, size: RO.size });
     this.bench = dotGrid(g, { left: RO.left, top: RO_BENCH_TOP, cols: 10, n: 10, pitch: RO.pitch, size: RO.size });
     this.bench.forEach(s => { s.background = 'var(--ground)'; });
@@ -676,7 +684,7 @@ kit.slide('roster', {
       '<div style="flex:1;background:var(--main);display:flex;align-items:center;justify-content:center;transform-origin:0 50%">チャートの勢い 50点</div>' +
       '<div style="flex:1;background:color-mix(in srgb, var(--main) 62%, var(--ground));display:flex;align-items:center;justify-content:center;transform-origin:0 50%">業績の強さ 50点</div></div>' +
       '<p style="margin:0;font-size:30px;line-height:1.5">70点以上で、1軍の最下位より5点以上うえ</p>' +
-      '<p style="margin:0;font-size:34px;font-weight:700">→ 昇格（最下位はベンチへ）</p></div>');
+      '<p style="margin:0;font-size:34px;font-weight:700">→ 昇格（最下位は2軍へ）</p></div>');
     g.append(p);
     this.panel = p.style;
     this.bars = [...p.children[1].children].map(e => e.style);
