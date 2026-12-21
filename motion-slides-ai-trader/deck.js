@@ -56,18 +56,18 @@ kit.slide('cover', {
     const w = kit.h('<div class="words" style="left:140px;top:290px;width:1040px;gap:26px">' +
       '<p class="eyebrow">社内共有 ・ 個人開発のふりかえり</p>' +
       '<h1 class="line big">AI株トレーダー</h1>' +
-      '<p class="sub">毎朝、上がりそうな日本株を LINE で教えてくれる。<br>……はずだった</p></div>');
+      '<p class="sub">毎朝、上がりそうな日本株を<br>LINE で教えてくれる</p></div>');
     g.append(w);
     this.eye = w.children[0].style; this.name = w.children[1]; this.sub = w.children[2].style;
     const bub = 'margin:0;background:#FFFFFF;color:#111111;border-radius:6px 28px 28px 28px;box-shadow:0 2px 4px rgba(0,0,0,.08)';
     const ph = kit.h('<div style="position:absolute;left:1270px;top:150px;width:510px;height:780px;box-sizing:border-box;border-radius:56px;border:12px solid #1E1E1E;background:#8CABD9;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.18)">' +
       '<div style="height:96px;background:#06C755;color:#FFFFFF;display:flex;align-items:center;gap:16px;padding:0 28px;font-size:32px;font-weight:700">' +
       '<span style="font-size:36px">‹</span><span>AI株トレーダー</span></div>' +
-      '<p style="margin:22px auto 0;width:max-content;padding:4px 18px;border-radius:999px;background:rgba(0,0,0,.18);color:#FFFFFF;font-size:22px">今日 7:00</p>' +
+      '<p style="margin:22px auto 0;width:max-content;padding:4px 18px;border-radius:999px;background:rgba(0,0,0,.18);color:#FFFFFF;font-size:22px">11月10日 7:00</p>' +
       '<div style="margin:22px 0 0 96px;display:flex;flex-direction:column;gap:20px;align-items:flex-start">' +
       '<p style="' + bub + ';padding:18px 24px;font-size:30px;line-height:1.4">おはよう！<br>今日の「買い」は…</p>' +
-      '<p style="' + bub + ';padding:6px 34px;font-size:116px;font-weight:700;line-height:1.3;color:#F24B4B">なし</p>' +
-      '<p style="' + bub + ';padding:14px 22px;font-size:26px">（12月8日から、ずっと）</p></div>' +
+      '<p style="' + bub + ';padding:16px 28px;font-size:50px;font-weight:700;line-height:1.4;color:#06A847">JT<br>テルモ<br>リクルート</p>' +
+      '<p style="' + bub + ';padding:14px 22px;font-size:30px">の3つだよ！</p></div>' +
       '<div style="position:absolute;left:22px;top:176px;width:60px;height:60px;border-radius:50%;background:#06C755;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">AI</div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#FFFFFF;display:flex;align-items:center;padding:0 24px"><div style="flex:1;height:48px;border-radius:24px;background:#F0F1F4"></div></div></div>');
     g.append(ph);
