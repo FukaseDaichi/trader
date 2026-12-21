@@ -1,0 +1,512 @@
+/* AI株トレーダー、育ててみた（そして勝てなかった）
+   各スライドは init(kit) で要素を置き、render(t) は t だけから状態を決める。stops が停止点（秒）。 */
+const { seg, eo, ei, eio, eob, lerp, TextFx } = kit;
+
+// 共通の小道具 ---------------------------------------------------------------
+const ground = () => { const g = kit.h('<div class="ground"></div>'); kit.stage.append(g); return g; };
+const fade = (st, t, a, dx = 30, d = 0.5) => {
+  const o = eo(seg(t, a, a + d));
+  st.opacity = o;
+  st.transform = 'translateX(' + lerp(dx, 0, o) + 'px)';
+  return o;
+};
+const rise = (st, t, a, dy = 26, d = 0.6) => {
+  const o = eo(seg(t, a, a + d));
+  st.opacity = o;
+  st.transform = 'translateY(' + lerp(dy, 0, o) + 'px)';
+  return o;
+};
+const head = (g, eyebrow, title, size = 60, width = 1640) => {
+  const w = kit.h('<div class="words" style="left:140px;top:80px;width:' + width + 'px;gap:14px">' +
+    '<p class="eyebrow"></p><h2 class="line" style="font-size:' + size + 'px"></h2></div>');
+  w.children[0].textContent = eyebrow;
+  w.children[1].textContent = title;
+  g.append(w);
+  return w.style;
+};
+const text = (g, cls, style, str) => {
+  const w = kit.h('<div class="words" style="' + style + '"><p class="' + cls + '"></p></div>');
+  w.firstChild.textContent = str;
+  g.append(w);
+  return w;
+};
+const dotGrid = (g, o) => {
+  const els = [];
+  for (let i = 0; i < o.n; i++) {
+    const x = o.left + (i % o.cols) * o.pitch, y = o.top + Math.floor(i / o.cols) * o.pitch;
+    const d = kit.h('<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + o.size + 'px;height:' + o.size +
+      'px;box-sizing:border-box;border-radius:50%;border:5px solid var(--main);background:var(--main)"></div>');
+    g.append(d);
+    els.push(d.style);
+  }
+  return els;
+};
+const FAINT = 'color-mix(in srgb, var(--second) 28%, var(--ground))';
+
+// 1. はじめに ---------------------------------------------------------------
+kit.slide('cover', {
+  title: 'はじめに',
+  stops: [2.0, 4.6],
+  init(kit) {
+    const g = ground();
+    const w = kit.h('<div class="words" style="left:140px;top:290px;width:1040px;gap:26px">' +
+      '<p class="eyebrow">社内共有 ・ 個人開発のふりかえり</p>' +
+      '<h1 class="line big">AI株トレーダー</h1>' +
+      '<p class="sub">毎朝、上がりそうな日本株を LINE で教えてくれる。<br>……はずだった</p></div>');
+    g.append(w);
+    this.eye = w.children[0].style; this.name = w.children[1]; this.sub = w.children[2].style;
+    const ph = kit.h('<div class="panel" style="left:1270px;top:170px;width:510px;height:740px;border-radius:52px;padding:44px 36px">' +
+      '<div class="chip" style="position:relative;font-size:28px">LINE ・ 朝のお知らせ</div>' +
+      '<div style="margin-top:44px;display:flex;flex-direction:column;gap:26px;align-items:flex-start">' +
+      '<p style="margin:0;padding:20px 26px;border-radius:26px;background:var(--ground);font-size:32px;line-height:1.4">おはよう！<br>今日の「買い」は…</p>' +
+      '<p class="acc" style="margin:0;padding:10px 36px;border-radius:26px;background:var(--ground);font-size:120px;font-weight:700;line-height:1.3">なし</p>' +
+      '<p style="margin:0;padding:16px 26px;border-radius:26px;background:var(--ground);font-size:28px">（12月8日から、ずっと）</p></div></div>');
+    g.append(ph);
+    this.ph = ph.style;
+    this.b = [...ph.children[1].children].map(e => e.style);
+  },
+  render(t) {
+    const T = t + 0.6;
+    this.eye.opacity = eo(seg(T, 0, 0.5));
+    TextFx.fadeFromRight(this.name, T, 0.05, { dx: 30 });
+    fade(this.sub, T, 0.7, 26, 0.6);
+    rise(this.ph, t, 0.5, 40, 0.8);
+    fade(this.b[0], t, 2.3, 20);
+    const p = seg(t, 3.1, 3.6);
+    this.b[1].opacity = eo(p);
+    this.b[1].transform = 'scale(' + (0.6 + 0.4 * eob(p, 1.7)) + ')';
+    this.b[1].transformOrigin = '0 50%';
+    fade(this.b[2], t, 3.9, 20);
+  },
+});
+
+// 2. ねらい -----------------------------------------------------------------
+const AIM = [
+  ['ねらう', '約1週間で上がる株', 'これから5営業日のうちに値上がりしそうな日本株'],
+  ['教える', '朝の LINE 1通', '取引が始まる前に届く。多くても5銘柄まで'],
+  ['出口も決める', '利確・損切り・期限', '「ここで売る」を買う前に3つ決めておく'],
+];
+kit.slide('aim', {
+  title: 'ねらい',
+  stops: [1.6, 4.6, 6.2],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'ねらい', '約1週間で上がりそうな株を、毎朝こっそり教える');
+    this.cards = AIM.map(([a, b, c], i) => {
+      const p = kit.h('<div class="panel" style="left:' + (140 + i * 560) + 'px;top:320px;width:520px;height:320px;display:flex;flex-direction:column;gap:18px">' +
+        '<p class="eyebrow" style="margin:0"></p><p style="margin:0;font-size:46px;font-weight:700;line-height:1.3"></p><p class="sub" style="margin:0;font-size:30px"></p></div>');
+      p.children[0].textContent = a; p.children[1].textContent = b; p.children[2].textContent = c;
+      g.append(p);
+      return p.style;
+    });
+    this.n1 = text(g, 'sub', 'left:140px;top:760px;width:1640px', '発注はしない。ボタンを押すのは人間').style;
+    this.n2 = text(g, 'sub acc', 'left:140px;top:840px;width:1640px', '※「年利◯%」という目標は、じつは無い。あるのは合格ラインだけ').style;
+    this.n1.fontWeight = 700;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.cards.forEach((s, i) => {
+      const o = seg(t, 1.9 + i * 0.7, 2.5 + i * 0.7);
+      s.opacity = eo(o);
+      s.transform = 'translateY(' + lerp(30, 0, eob(o, 1.5)) + 'px)';
+    });
+    fade(this.n1, t, 4.8, 24);
+    fade(this.n2, t, 5.4, 24);
+  },
+});
+
+// 3. 野球チーム -------------------------------------------------------------
+const TEAM = [
+  ['発掘', 'スカウト', '2週間に1回、AIが候補を最大3社さがす'],
+  ['選抜', '1軍選抜', '毎日採点して、ベンチと入れ替える'],
+  ['予想', 'バッター', '「5日で上がる確率」をAIが出す'],
+  ['審判', '審判', '過去テストに落ちたら、強制で見送り'],
+  ['通知', 'LINE通知', '受かった「買い」だけ朝に届く'],
+  ['採点', '答え合わせ', '結果を毎日記録。土曜に学習し直す'],
+];
+kit.slide('team', {
+  title: '野球チーム',
+  stops: [1.8, 5.6, 9.4, 10.6],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '仕組み', '野球チームだと思ってください', 64, 1000);
+    this.ring = parts.ring(kit, { cx: 540, cy: 640, r: 270, labels: TEAM.map(r => r[0]) });
+    g.append(this.ring.root);
+    this.rows = TEAM.map(([, name, desc], i) => {
+      const w = kit.h('<div class="words" style="left:1020px;top:' + (230 + i * 118) + 'px;width:800px;gap:4px">' +
+        '<p style="font-size:36px;font-weight:700"></p><p class="sub" style="font-size:28px"></p></div>');
+      w.children[0].textContent = (i + 1) + '. ' + name; w.children[1].textContent = desc;
+      g.append(w);
+      return w.style;
+    });
+    this.foot = text(g, 'sub acc', 'left:1020px;top:960px;width:800px', 'これを毎営業日、全自動でぐるぐる回す').style;
+    this.foot.fontWeight = 700;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    const t0 = 1.8, lap = 7.6, n = TEAM.length;
+    const p = Math.min(1, Math.max(0, t - t0) / lap);
+    const show = TEAM.map((_, i) => seg(t, 0.3 + i * 0.15, 0.8 + i * 0.15));
+    const lit = TEAM.map((_, i) => {
+      const d = Math.abs(((p - i / n) % 1 + 1.5) % 1 - 0.5);
+      return t > t0 - 0.1 && p < 1 ? Math.max(0, 1 - d * 12) : 0;
+    });
+    this.ring.set({ draw: eio(seg(t, 0, 1.2)), p, trail: Math.min(0.12, p * 0.5), dot: eo(seg(t, 1.4, 1.8)), show, lit });
+    this.rows.forEach((s, i) => {
+      const a = t0 + i * lap / n;
+      const o = fade(s, t, a, 24);
+      const dim = seg(t, a + 1.3, a + 1.8) * (1 - eio(seg(t, 9.6, 10.2)));
+      s.opacity = o * lerp(1, 0.5, i === n - 1 ? 0 : dim);
+    });
+    fade(this.foot, t, 9.8, 24);
+  },
+});
+
+// 4. 1軍とベンチ ------------------------------------------------------------
+const RO = { left: 140, top: 350, pitch: 76, size: 54 };
+const RO_UP = 3, RO_DOWN = 44, RO_BENCH_TOP = 850;
+kit.slide('roster', {
+  title: '1軍とベンチ',
+  stops: [2.2, 5.2, 6.6],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '1軍選抜', '1軍50社 ＋ ベンチ10社。入れ替えは1日2社まで');
+    this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '1軍（AIに予想してもらえる50社）').style;
+    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', 'ベンチ（候補リストの残り10社）').style;
+    this.top = dotGrid(g, { left: RO.left, top: RO.top, cols: 10, n: 50, pitch: RO.pitch, size: RO.size });
+    this.bench = dotGrid(g, { left: RO.left, top: RO_BENCH_TOP, cols: 10, n: 10, pitch: RO.pitch, size: RO.size });
+    this.bench.forEach(s => { s.background = 'var(--ground)'; });
+    const p = kit.h('<div class="panel" style="left:1040px;top:300px;width:760px;height:440px;display:flex;flex-direction:column;gap:22px">' +
+      '<p style="margin:0;font-size:34px;font-weight:700">毎日の採点（100点満点）</p>' +
+      '<div style="display:flex;height:64px;border-radius:12px;overflow:hidden;font-size:26px;font-weight:700;color:var(--ground)">' +
+      '<div style="flex:1;background:var(--main);display:flex;align-items:center;justify-content:center;transform-origin:0 50%">チャートの勢い 50点</div>' +
+      '<div style="flex:1;background:color-mix(in srgb, var(--main) 62%, var(--ground));display:flex;align-items:center;justify-content:center;transform-origin:0 50%">業績の強さ 50点</div></div>' +
+      '<p style="margin:0;font-size:30px;line-height:1.5">70点以上で、1軍の最下位より5点以上うえ</p>' +
+      '<p style="margin:0;font-size:34px;font-weight:700">→ 昇格（最下位はベンチへ）</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.bars = [...p.children[1].children].map(e => e.style);
+    this.r1 = p.children[2].style; this.r2 = p.children[3].style;
+    this.foot = text(g, 'sub', 'left:1040px;top:800px;width:760px', '条件がきびしいので、入れ替えが無い日のほうが多い').style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.l1.opacity = eo(seg(t, 0.4, 0.9));
+    this.l2.opacity = eo(seg(t, 1.2, 1.7));
+    const m = eio(seg(t, 4.0, 5.0));
+    const dx = (RO_DOWN % 10 - RO_UP) * RO.pitch, dy = RO.top + Math.floor(RO_DOWN / 10) * RO.pitch - RO_BENCH_TOP;
+    const arc = Math.sin(Math.PI * m) * 70;
+    this.top.forEach((s, i) => {
+      const o = eo(seg(t, 0.5 + i * 0.012, 0.9 + i * 0.012));
+      s.opacity = o;
+      if (i === RO_DOWN) {
+        s.transform = 'translate(' + (-dx * m - arc) + 'px,' + (-dy * m) + 'px)';
+        s.background = m > 0.5 ? 'var(--ground)' : 'var(--main)';
+      }
+    });
+    this.bench.forEach((s, i) => {
+      s.opacity = eo(seg(t, 1.3 + i * 0.03, 1.7 + i * 0.03));
+      if (i === RO_UP) {
+        s.transform = 'translate(' + (dx * m + arc) + 'px,' + (dy * m) + 'px)';
+        s.background = m > 0.5 ? 'var(--main)' : 'var(--ground)';
+      }
+    });
+    rise(this.panel, t, 2.3);
+    this.bars[0].transform = 'scaleX(' + eio(seg(t, 2.8, 3.3)) + ')';
+    this.bars[1].transform = 'scaleX(' + eio(seg(t, 3.2, 3.7)) + ')';
+    fade(this.r1, t, 3.6, 20);
+    fade(this.r2, t, 4.1, 20);
+    fade(this.foot, t, 5.5, 24);
+  },
+});
+
+// 5. 審判 -------------------------------------------------------------------
+const GT_Y = [300, 600, 850];
+const GT_CARDS = [
+  ['A社：上がる確率 78%', '過去テスト：赤字', '見送り', false],
+  ['B社：上がる確率 74%', '過去テスト：合格', '合格', true],
+  ['C社：上がる確率 81%', '過去テスト：回数不足', '見送り', false],
+];
+const GT_ST = [
+  ['AIの予想', '「5日以内に上がる確率」を銘柄ごとに出す', 0.6],
+  ['審判：過去テスト', 'この予想、過去に手数料込みで儲かってた？', 2.7],
+  ['LINE へ', '受かった「買い」だけが届く', 7.4],
+];
+kit.slide('gate', {
+  title: '審判',
+  stops: [2.4, 6.4, 8.6],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '審判（ここがキモ）', 'AIが「上がる」と言っても、審判がOKしないと届かない', 58);
+    const svg = kit.h('<svg class="art" viewBox="0 0 1920 1080"><line x1="960" y1="545" x2="1860" y2="545" stroke="var(--main)" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/></svg>');
+    g.append(svg);
+    this.line = svg.firstChild.style;
+    this.st = GT_ST.map(([a, b], i) => {
+      const w = kit.h('<div class="words" style="left:140px;top:' + GT_Y[i] + 'px;width:780px;gap:8px"><p style="font-size:40px;font-weight:700"></p><p class="sub" style="font-size:30px"></p></div>');
+      w.children[0].textContent = a; w.children[1].textContent = b;
+      g.append(w);
+      return w.style;
+    });
+    this.cards = parts.cards(kit, GT_CARDS.map(([a, b, stamp, ok]) => ({ title: a, sub: b, stamp, ok })), { left: 980, top: 0, gap: 298, width: 284 });
+    this.cards.els.forEach(el => {
+      el.querySelector('.t').style.fontSize = '27px';
+      el.querySelector('.s').style.fontSize = '23px';
+      el.querySelector('.stamp').style.fontSize = '26px';
+      g.append(el);
+    });
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.st.forEach((s, i) => fade(s, t, GT_ST[i][2], 24));
+    this.line.opacity = eo(seg(t, 2.7, 3.2));
+    const pop = [], y = [], stamp = [], dim = [];
+    GT_CARDS.forEach(([, , , ok], i) => {
+      pop[i] = seg(t, 1.2 + i * 0.3, 1.7 + i * 0.3);
+      let yy = lerp(GT_Y[0], GT_Y[1], ei(seg(t, 3.6 + i * 0.15, 4.3 + i * 0.15)));
+      if (ok) yy = lerp(yy, GT_Y[2], eio(seg(t, 6.7, 7.5)));
+      y[i] = yy;
+      stamp[i] = seg(t, 4.8 + i * 0.3, 5.2 + i * 0.3);
+      dim[i] = ok ? 0 : eio(seg(t, 5.7, 6.3));
+    });
+    this.cards.set({ pop, y, stamp, dim });
+  },
+});
+
+// 6. 結果 -------------------------------------------------------------------
+kit.slide('result', {
+  title: '結果',
+  stops: [2.8, 6.4, 8.4],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'で、結果は？', '12月8日から、買いの通知はゼロ', 64);
+    this.dots = dotGrid(g, { left: 140, top: 300, cols: 10, n: 50, pitch: 76, size: 54 });
+    this.cap = text(g, 'sub', 'left:140px;top:700px;width:800px', '50社ぜんぶ「自信なし → 見送り」').style;
+    this.cap.fontWeight = 700;
+    const p = kit.h('<div class="panel" style="left:1040px;top:290px;width:760px;height:470px;display:flex;flex-direction:column;gap:16px">' +
+      '<p style="margin:0;font-size:32px;font-weight:700">これまでの「買い」約250回（5営業日後）</p>' +
+      '<p style="margin:10px 0 0;font-size:30px">勝率 <b>51%</b>　<span style="opacity:.6">（コイン投げ ＝ 50%）</span></p>' +
+      '<div style="height:36px;border-radius:10px;background:color-mix(in srgb, var(--second) 14%, transparent);position:relative">' +
+      '<div style="position:absolute;inset:0;width:51%;border-radius:10px;background:var(--main);transform-origin:0 50%"></div>' +
+      '<div style="position:absolute;left:50%;top:-8px;bottom:-8px;width:4px;background:var(--second)"></div></div>' +
+      '<p style="margin:14px 0 0;font-size:30px">1回あたりの平均</p>' +
+      '<div style="display:flex;align-items:center;gap:16px"><div style="width:280px;height:36px;border-radius:10px;background:var(--main);transform-origin:0 50%"></div><p style="margin:0;font-size:28px">値上がり <b>+0.4%</b></p></div>' +
+      '<div style="display:flex;align-items:center;gap:16px"><div style="width:210px;height:36px;border-radius:10px;background:var(--accent);transform-origin:0 50%"></div><p style="margin:0;font-size:28px">往復コストの想定 <b>0.3%</b></p></div></div>');
+    g.append(p);
+    this.panel = p.style;
+    const c = p.children;
+    this.wl = c[1].style; this.wb = c[2].firstChild.style; this.wm = c[2].lastChild.style;
+    this.al = c[3].style;
+    this.b1 = c[4].firstChild.style; this.t1 = c[4].lastChild.style;
+    this.b2 = c[5].firstChild.style; this.t2 = c[5].lastChild.style;
+    const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px"><p class="line acc" style="font-size:58px">結論：コストを引くと、ほぼトントン。勝ててない</p></div>');
+    g.append(e);
+    this.end = e.style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.dots.forEach((s, i) => {
+      const o = eo(seg(t, 0.4 + i * 0.01, 0.8 + i * 0.01));
+      const off = eio(seg(t, 1.0 + i * 0.022, 1.4 + i * 0.022));
+      s.opacity = o * lerp(1, 0.22, off);
+      s.background = off > 0.5 ? 'var(--ground)' : 'var(--main)';
+    });
+    fade(this.cap, t, 2.2, 24);
+    rise(this.panel, t, 3.0);
+    fade(this.wl, t, 3.5, 16);
+    this.wb.transform = 'scaleX(' + eio(seg(t, 3.7, 4.4)) + ')';
+    this.wm.opacity = eo(seg(t, 4.2, 4.6));
+    fade(this.al, t, 4.6, 16);
+    this.b1.transform = 'scaleX(' + eio(seg(t, 4.9, 5.4)) + ')';
+    this.t1.opacity = eo(seg(t, 5.1, 5.5));
+    this.b2.transform = 'scaleX(' + eio(seg(t, 5.5, 6.0)) + ')';
+    this.t2.opacity = eo(seg(t, 5.7, 6.1));
+    fade(this.end, t, 7.0, 30, 0.7);
+  },
+});
+
+// 7. 理由① ------------------------------------------------------------------
+const WH1 = { left: 170, top: 360, px: 130, py: 106, size: 48, cols: 5, n: 20, me: 12, tx: 1100, ty: 560 };
+kit.slide('why1', {
+  title: '理由①',
+  stops: [1.8, 4.8, 7.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '勝てない理由 ①', 'みんなと同じ材料を見ている', 64);
+    this.lab = text(g, 'eyebrow', 'left:170px;top:290px', '世界中の投資家（プロもAIも）').style;
+    let svg = '<svg class="art" viewBox="0 0 1920 1080">';
+    const pos = [];
+    for (let i = 0; i < WH1.n; i++) {
+      const x = WH1.left + (i % WH1.cols) * WH1.px + WH1.size / 2, y = WH1.top + Math.floor(i / WH1.cols) * WH1.py + WH1.size / 2;
+      pos.push([x, y]);
+      svg += '<line x1="' + x + '" y1="' + y + '" x2="' + WH1.tx + '" y2="' + WH1.ty + '" stroke="' + (i === WH1.me ? 'var(--accent)' : FAINT) + '" stroke-width="' + (i === WH1.me ? 6 : 4) + '" stroke-linecap="round"/>';
+    }
+    const art = kit.h(svg + '</svg>');
+    g.append(art);
+    this.lines = [...art.children].map(l => parts.stroke(l));
+    this.dots = pos.map(([x, y], i) => {
+      const d = kit.h('<div style="position:absolute;left:' + (x - WH1.size / 2) + 'px;top:' + (y - WH1.size / 2) + 'px;width:' + WH1.size + 'px;height:' + WH1.size +
+        'px;border-radius:50%;background:' + (i === WH1.me ? 'var(--accent)' : 'var(--main)') + '"></div>');
+      g.append(d);
+      return d.style;
+    });
+    const mx = pos[WH1.me];
+    this.me = text(g, 'acc', 'left:' + (mx[0] - 70) + 'px;top:' + (mx[1] + 26) + 'px', 'うちのAI').style;
+    this.me.fontSize = '28px'; this.me.fontWeight = 700;
+    const p = kit.h('<div class="panel" style="left:1100px;top:380px;width:700px;height:360px;display:flex;flex-direction:column;gap:28px">' +
+      '<p style="margin:0;font-size:34px;font-weight:700">みんなが見ている材料</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:18px">' +
+      ['過去の株価', '出来高', '為替', '金利'].map(s => '<div class="chip" style="position:relative">' + s + '</div>').join('') + '</div>' +
+      '<p class="sub" style="margin:0;font-size:28px">うちのAIが見ているのも、これ</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.cap = text(g, 'sub', 'left:170px;top:790px;width:800px', '全員、同じ画面を見て売り買いしている').style;
+    this.cap.fontWeight = 700;
+    const e = kit.h('<div class="words" style="left:170px;top:870px;width:1640px;gap:10px">' +
+      '<p style="font-size:44px;font-weight:700">全員が同じ天気予報を見てる街で、傘を売ろうとしてる状態</p>' +
+      '<p class="sub" style="font-size:30px">しかも相手は、いちばん研究されている有名な大型株</p></div>');
+    g.append(e);
+    this.end = e.style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.lab.opacity = eo(seg(t, 0.3, 0.8));
+    this.dots.forEach((s, i) => {
+      const o = seg(t, 0.4 + i * 0.03, 0.8 + i * 0.03);
+      s.opacity = eo(o);
+      s.transform = 'scale(' + (0.6 + 0.4 * eob(o, 1.7)) + ')';
+    });
+    this.me.opacity = eo(seg(t, 1.1, 1.6));
+    rise(this.panel, t, 0.9);
+    this.lines.forEach((l, i) => l.set({ draw: eio(seg(t, 2.0 + i * 0.08, 2.7 + i * 0.08)) }));
+    fade(this.cap, t, 4.2, 24);
+    fade(this.end, t, 5.3, 30, 0.7);
+  },
+});
+
+// 8. 理由② ------------------------------------------------------------------
+kit.slide('why2', {
+  title: '理由②',
+  stops: [1.6, 4.6, 7.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '勝てない理由 ②', '当たっても、勝ち幅が手数料より小さい', 64);
+    const row = (top, label, w, color) => {
+      const l = text(g, '', 'left:140px;top:' + top + 'px;width:1640px', label).style;
+      l.fontSize = '34px'; l.fontWeight = 700;
+      const tr = kit.h('<div style="position:absolute;left:140px;top:' + (top + 66) + 'px;width:1200px;height:72px;border-radius:14px;background:color-mix(in srgb, var(--second) 10%, transparent)">' +
+        '<div style="width:' + w + 'px;height:100%;border-radius:14px;background:' + color + ';transform-origin:0 50%"></div></div>');
+      g.append(tr);
+      const v = kit.h('<p class="code" style="position:absolute;margin:0;left:' + (140 + w + 30) + 'px;top:' + (top + 62) + 'px;font-size:64px;font-weight:700;line-height:80px;color:' + color + '"></p>');
+      g.append(v);
+      return { l, tr: tr.style, bar: tr.firstChild.style, v };
+    };
+    this.r1 = row(290, 'いちばんマシだった作戦の勝ち幅（5日間・市場平均との差）', 480, 'var(--main)');
+    this.r2 = row(490, '売り買いの往復コスト（検証での想定）', 1200, 'var(--accent)');
+    const p = kit.h('<div class="panel" style="left:140px;top:730px;width:1640px;display:flex;flex-direction:column;gap:14px">' +
+      '<p style="margin:0;font-size:38px;font-weight:700">「じゃあ、手数料ゼロの証券会社なら？」</p>' +
+      '<p class="sub" style="margin:0;font-size:32px">往復0.10%以下で計算し直しても、「偶然じゃない」と言える儲けは残らなかった</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.q = p.children[1].style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    [this.r1, this.r2].forEach((r, i) => {
+      fade(r.l, t, 0.5 + i * 0.4, 24);
+      r.tr.opacity = eo(seg(t, 0.7 + i * 0.4, 1.2 + i * 0.4));
+    });
+    const a = eio(seg(t, 1.9, 2.7)), b = eio(seg(t, 2.9, 4.2));
+    this.r1.bar.transform = 'scaleX(' + a + ')';
+    this.r1.v.textContent = '+' + (0.12 * a).toFixed(2) + '%';
+    this.r1.v.style.opacity = eo(seg(t, 1.9, 2.2));
+    this.r2.bar.transform = 'scaleX(' + b + ')';
+    this.r2.v.textContent = (0.30 * b).toFixed(2) + '%';
+    this.r2.v.style.opacity = eo(seg(t, 3.6, 4.2));
+    rise(this.panel, t, 5.0);
+    fade(this.q, t, 5.8, 20);
+  },
+});
+
+// 9. 理由③ ------------------------------------------------------------------
+const W3_L = [7, 23, 41], W3_R = [12, 30, 38];
+kit.slide('why3', {
+  title: '理由③',
+  stops: [2.0, 5.2, 8.4, 10.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '勝てない理由 ③', '運なのか実力なのか、見分けられない', 64);
+    const grid = (left, label, cap) => {
+      const l = text(g, '', 'left:' + left + 'px;top:300px;width:700px', label).style;
+      l.fontSize = '34px'; l.fontWeight = 700;
+      const dots = dotGrid(g, { left, top: 390, cols: 10, n: 50, pitch: 66, size: 46 });
+      dots.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
+      const c = text(g, 'sub', 'left:' + left + 'px;top:740px;width:760px', cap).style;
+      c.fontSize = '30px'; c.fontWeight = 700;
+      return { l, dots, c };
+    };
+    this.L = grid(140, '予想をデタラメに並べ替えたAI', '運だけで合格：約3社（合格率5.7%）');
+    this.R = grid(1100, '本物のAI（テスト期間を約1年に延ばした版）', '合格：3社');
+    const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px;gap:10px">' +
+      '<p class="line acc" style="font-size:54px">……同じじゃん。「受かった ＝ 実力」とは言えない</p>' +
+      '<p class="sub" style="font-size:30px">1銘柄ずつ・短い期間で採点すると、まぐれ当たりが混ざる</p></div>');
+    g.append(e);
+    this.end = e.style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    const side = (S, lucky, a0, t1) => {
+      fade(S.l, t, a0, 24);
+      S.dots.forEach((s, i) => {
+        s.opacity = eo(seg(t, a0 + 0.2 + i * 0.01, a0 + 0.6 + i * 0.01));
+        const k = lucky.indexOf(i);
+        if (k < 0) return;
+        const p = seg(t, t1 + k * 0.6, t1 + 0.5 + k * 0.6);
+        s.background = p > 0.3 ? 'var(--main)' : 'var(--ground)';
+        s.borderColor = p > 0.3 ? 'var(--main)' : FAINT;
+        s.transform = 'scale(' + (1 + 0.35 * Math.sin(Math.PI * p)) + ')';
+      });
+      fade(S.c, t, t1 + 2.0, 24);
+    };
+    side(this.L, W3_L, 0.4, 2.4);
+    side(this.R, W3_R, 0.8, 5.6);
+    fade(this.end, t, 8.8, 30, 0.7);
+  },
+});
+
+// 10. まとめ ----------------------------------------------------------------
+const END = [
+  ['いま', '全銘柄「見送り」を継続中', '損はしない。通知が鳴らないだけ'],
+  ['再開の条件', '他の人がまだ見ていない材料が手に入ったら', '例：会社の業績予想の修正を、その日のうちに知る手段'],
+];
+kit.slide('end', {
+  title: 'まとめ',
+  stops: [2.0, 4.4, 6.4],
+  init(kit) {
+    const g = ground();
+    const w = kit.h('<div class="words" style="left:140px;top:110px;width:1640px;gap:20px">' +
+      '<p class="eyebrow">まとめ</p>' +
+      '<h2 class="line" style="font-size:116px">自信がないときは、黙る。</h2>' +
+      '<div style="height:10px;width:720px;margin-top:14px;border-radius:5px;background:var(--accent);transform-origin:0 50%"></div>' +
+      '<p class="sub">「儲かるAI」ではなく、まぐれを実力と言わない「正直なAI」ができた</p></div>');
+    g.append(w);
+    this.eye = w.children[0].style; this.name = w.children[1]; this.ul = w.children[2].style; this.sub = w.children[3].style;
+    this.cards = END.map(([a, b, c], i) => {
+      const p = kit.h('<div class="panel" style="left:' + (140 + i * 840) + 'px;top:540px;width:800px;height:320px;display:flex;flex-direction:column;gap:16px">' +
+        '<p class="eyebrow" style="margin:0"></p><p style="margin:0;font-size:38px;font-weight:700;line-height:1.35"></p><p class="sub" style="margin:0;font-size:28px"></p></div>');
+      p.children[0].textContent = a; p.children[1].textContent = b; p.children[2].textContent = c;
+      g.append(p);
+      return p.style;
+    });
+    this.note = text(g, 'sub', 'left:140px;top:910px;width:1640px', '※ 個人開発の検証記録です。投資の助言ではありません').style;
+    this.note.fontSize = '26px';
+  },
+  render(t) {
+    this.eye.opacity = eo(seg(t, 0, 0.4));
+    TextFx.fadeFromRight(this.name, t, 0.1, { dx: 30 });
+    this.ul.transform = 'scaleX(' + eio(seg(t, 0.7, 1.3)) + ')';
+    fade(this.sub, t, 1.2, 24, 0.6);
+    rise(this.cards[0], t, 2.6);
+    rise(this.cards[1], t, 4.8);
+    this.note.opacity = eo(seg(t, 5.6, 6.2)) * 0.8;
+  },
+});
