@@ -210,7 +210,7 @@ const SC = { left: 140, top: 350, pitch: 76, size: 54, benchTop: 850 };
 const SC_PICK = [6, 17, 33];
 kit.slide('scout', {
   title: 'スカウト',
-  stops: [2.2, 5.6, 7.6, 9.0],
+  stops: [2.2, 5.6, 7.6],
   init(kit) {
     const g = ground();
     this.head = head(g, 'ピックアップ① スカウト', '2週間に1回、AIが「強い会社」を探して2軍に入れる', 58);
@@ -228,7 +228,6 @@ kit.slide('scout', {
     g.append(p);
     this.panel = p.style;
     this.rows = [...p.children].slice(1).map(e => e.style);
-    this.foot = text(g, 'sub', 'left:1040px;top:800px;width:760px', '2軍と1軍を合わせた定員は60社。いまは満員で、追加はお休み中').style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
@@ -249,7 +248,6 @@ kit.slide('scout', {
     });
     rise(this.panel, t, 2.4);
     this.rows.forEach((s, i) => fade(s, t, 2.9 + i * 0.6, 20));
-    fade(this.foot, t, 7.9, 24);
   },
 });
 
