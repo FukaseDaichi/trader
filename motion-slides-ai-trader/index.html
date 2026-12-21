@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI株トレーダー、育ててみた（そして勝てなかった）</title>
-<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、検証の結果勝てていないこと、その理由3つを野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、10枚の紺と赤のアニメーション付き解説デッキ。">
+<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、検証の結果勝てていないこと、その理由3つを野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、12枚の紺と赤のアニメーション付き解説デッキ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -664,6 +664,89 @@ kit.slide('team', {
   },
 });
 
+// 4. ピックアップ（クッション） -----------------------------------------------
+const PK = [['① スカウト', true], ['② 1軍選抜', true], ['③ AI（予想）', false], ['④ 審判', true], ['⑤ LINE通知', false], ['⑥ 答え合わせ', false]];
+kit.slide('pickup', {
+  title: 'ピックアップ',
+  stops: [1.8, 3.8],
+  init(kit) {
+    const g = ground();
+    const w = kit.h('<div class="words" style="left:140px;top:200px;width:1640px;gap:20px">' +
+      '<p class="eyebrow">ここからは</p>' +
+      '<h2 class="line" style="font-size:72px">3つだけピックアップして、お話しします</h2></div>');
+    g.append(w);
+    this.head = w.style;
+    this.boxes = PK.map(([label], i) => {
+      const b = kit.h('<div style="position:absolute;left:' + (130 + i * 280) + 'px;top:520px;width:260px;height:150px;box-sizing:border-box;border-radius:20px;border:5px solid var(--main);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700"></div>');
+      b.textContent = label;
+      g.append(b);
+      return b.style;
+    });
+    this.sub = text(g, 'sub', 'left:140px;top:770px;width:1640px', 'スカウト・選抜・審判。ここが分かれば、だいたい分かる').style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    const pick = eio(seg(t, 2.2, 2.9));
+    this.boxes.forEach((s, i) => {
+      const o = seg(t, 0.5 + i * 0.15, 1.0 + i * 0.15);
+      const on = PK[i][1];
+      s.opacity = eo(o) * (on ? 1 : lerp(1, 0.28, pick));
+      s.transform = 'translateY(' + (lerp(24, 0, eob(o, 1.5)) - (on ? 26 * pick : 0)) + 'px) scale(' + (on ? 1 + 0.06 * pick : 1) + ')';
+      s.background = on && pick > 0.5 ? 'var(--main)' : 'var(--ground)';
+      s.color = on && pick > 0.5 ? 'var(--ground)' : 'var(--main)';
+    });
+    fade(this.sub, t, 3.1, 24);
+  },
+});
+
+// 5. スカウト ---------------------------------------------------------------
+const SC = { left: 140, top: 350, pitch: 76, size: 54, benchTop: 850 };
+const SC_PICK = [6, 17, 33];
+kit.slide('scout', {
+  title: 'スカウト',
+  stops: [2.2, 5.6, 7.6, 9.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'ピックアップ① スカウト', '2週間に1回、AIが「強い会社」を探して2軍に入れる', 58);
+    this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '世の中の会社（日本の大型株）').style;
+    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', '2軍（候補リスト）').style;
+    this.world = dotGrid(g, { left: SC.left, top: SC.top, cols: 10, n: 40, pitch: SC.pitch, size: SC.size });
+    this.world.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
+    this.bench = dotGrid(g, { left: SC.left, top: SC.benchTop, cols: 10, n: 7, pitch: SC.pitch, size: SC.size });
+    this.bench.forEach(s => { s.background = 'var(--ground)'; });
+    const p = kit.h('<div class="panel" style="left:1040px;top:300px;width:760px;height:440px;display:flex;flex-direction:column;gap:20px">' +
+      '<p style="margin:0;font-size:34px;font-weight:700">スカウトの基準</p>' +
+      '<p style="margin:0;font-size:30px;line-height:1.5"><b>業績が強い</b>：AIが決算を読んで70点以上</p>' +
+      '<p style="margin:0;font-size:30px;line-height:1.5"><b>よく売買されている</b>：1日の取引が10億円以上</p>' +
+      '<p style="margin:0;font-size:34px;font-weight:700">→ 1回に最大3社まで、2軍へ</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.rows = [...p.children].slice(1).map(e => e.style);
+    this.foot = text(g, 'sub', 'left:1040px;top:800px;width:760px', '2軍と1軍を合わせた定員は60社。いまは満員で、追加はお休み中').style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.l1.opacity = eo(seg(t, 0.4, 0.9));
+    this.l2.opacity = eo(seg(t, 1.2, 1.7));
+    this.bench.forEach((s, i) => { s.opacity = eo(seg(t, 1.3 + i * 0.03, 1.7 + i * 0.03)); });
+    this.world.forEach((s, i) => {
+      s.opacity = eo(seg(t, 0.5 + i * 0.012, 0.9 + i * 0.012));
+      const k = SC_PICK.indexOf(i);
+      if (k < 0) return;
+      const f = seg(t, 3.6 + k * 0.5, 4.1 + k * 0.5);
+      const m = eio(seg(t, 5.9 + k * 0.3, 6.9 + k * 0.3));
+      const dx = (7 + k - i % 10) * SC.pitch, dy = SC.benchTop - (SC.top + Math.floor(i / 10) * SC.pitch);
+      s.borderColor = f > 0.3 ? 'var(--accent)' : FAINT;
+      s.background = f > 0.3 && m < 0.9 ? 'var(--accent)' : 'var(--ground)';
+      if (m >= 0.9) s.borderColor = 'var(--main)';
+      s.transform = 'translate(' + (dx * m + Math.sin(Math.PI * m) * 60) + 'px,' + (dy * m) + 'px) scale(' + (1 + 0.3 * Math.sin(Math.PI * f)) + ')';
+    });
+    rise(this.panel, t, 2.4);
+    this.rows.forEach((s, i) => fade(s, t, 2.9 + i * 0.6, 20));
+    fade(this.foot, t, 7.9, 24);
+  },
+});
+
 // 4. 1軍と2軍 ------------------------------------------------------------
 const RO = { left: 140, top: 350, pitch: 76, size: 54 };
 const RO_UP = 3, RO_DOWN = 44, RO_BENCH_TOP = 850;
@@ -672,7 +755,7 @@ kit.slide('roster', {
   stops: [2.2, 5.2, 6.6],
   init(kit) {
     const g = ground();
-    this.head = head(g, '1軍選抜', '1軍50社 ＋ 2軍10社。入れ替えは1日2社まで');
+    this.head = head(g, 'ピックアップ② 1軍選抜', '1軍50社 ＋ 2軍10社。入れ替えは1日2社まで');
     this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '1軍（AIに予想してもらえる50社）').style;
     this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', '2軍（候補リストの残り10社）').style;
     this.top = dotGrid(g, { left: RO.left, top: RO.top, cols: 10, n: 50, pitch: RO.pitch, size: RO.size });
@@ -739,7 +822,7 @@ kit.slide('gate', {
   stops: [2.4, 6.4, 8.6],
   init(kit) {
     const g = ground();
-    this.head = head(g, '審判（ここがキモ）', 'AIが「上がる」と言っても、審判がOKしないと届かない', 58);
+    this.head = head(g, 'ピックアップ③ 審判（ここがキモ）', 'AIが「上がる」と言っても、審判がOKしないと届かない', 58);
     const svg = kit.h('<svg class="art" viewBox="0 0 1920 1080"><line x1="960" y1="545" x2="1860" y2="545" stroke="var(--main)" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/></svg>');
     g.append(svg);
     this.line = svg.firstChild.style;
