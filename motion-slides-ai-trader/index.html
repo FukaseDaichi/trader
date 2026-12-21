@@ -804,15 +804,15 @@ kit.slide('roster', {
 });
 
 // 5. 審判 -------------------------------------------------------------------
-const GT_Y = [300, 600, 850];
+const GT_Y = [280, 530, 870];
 const GT_CARDS = [
-  ['A社：上がる確率 78%', '過去テスト：赤字', '見送り', false],
-  ['B社：上がる確率 74%', '過去テスト：合格', '合格', true],
-  ['C社：上がる確率 81%', '過去テスト：回数不足', '見送り', false],
+  ['A社：上がる確率 78%', '年3%に届かず', '見送り', false],
+  ['B社：上がる確率 74%', '4項目すべてクリア', '合格', true],
+  ['C社：上がる確率 81%', '売買が10回未満', '見送り', false],
 ];
 const GT_ST = [
   ['AIの予想', '「5日以内に上がる確率」を銘柄ごとに出す', 0.6],
-  ['審判：過去テスト', 'この予想、過去に手数料込みで儲かってた？', 2.7],
+  ['審判：過去テスト', 'AIに見せていない直近約60日ぶんで、予想どおりに売買したつもりで成績を出す', 2.7, '合格ライン：手数料を引いて年3%以上 ／ 途中の下落は25%以内 ／ 売買10回以上 ／ 90%の確かさで「まぐれでない」'],
   ['LINE へ', '受かった「買い」だけが届く', 7.4],
 ];
 kit.slide('gate', {
@@ -821,12 +821,17 @@ kit.slide('gate', {
   init(kit) {
     const g = ground();
     this.head = head(g, 'ピックアップ③ 審判（ここがキモ）', 'AIが「上がる」と言っても、審判がOKしないと届かない', 58);
-    const svg = kit.h('<svg class="art" viewBox="0 0 1920 1080"><line x1="960" y1="545" x2="1860" y2="545" stroke="var(--main)" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/></svg>');
+    const svg = kit.h('<svg class="art" viewBox="0 0 1920 1080"><line x1="960" y1="475" x2="1860" y2="475" stroke="var(--main)" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/></svg>');
     g.append(svg);
     this.line = svg.firstChild.style;
-    this.st = GT_ST.map(([a, b], i) => {
+    this.st = GT_ST.map(([a, b, , c], i) => {
       const w = kit.h('<div class="words" style="left:140px;top:' + GT_Y[i] + 'px;width:780px;gap:8px"><p style="font-size:40px;font-weight:700"></p><p class="sub" style="font-size:30px"></p></div>');
       w.children[0].textContent = a; w.children[1].textContent = b;
+      if (c) {
+        const x = kit.h('<p style="font-size:28px;line-height:1.5;font-weight:700"></p>');
+        x.textContent = c;
+        w.append(x);
+      }
       g.append(w);
       return w.style;
     });
