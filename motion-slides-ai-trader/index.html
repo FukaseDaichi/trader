@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI株トレーダー、育ててみた（そして勝てなかった）</title>
-<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、検証の結果勝てていないこと、その理由3つを野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、13枚の紺と赤のアニメーション付き解説デッキ。">
+<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、検証の結果勝てていないこと、その理由3つを野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、14枚の紺と赤のアニメーション付き解説デッキ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -888,55 +888,99 @@ kit.slide('cushion', {
   },
 });
 
-// 6. 結果 -------------------------------------------------------------------
+// 結果①：通知がゼロに ---------------------------------------------------------
+const RS_CHAT = [
+  ['最初のころ：買いも売りも届いていた', ['買い：3銘柄', '売り：1銘柄', '買い：2銘柄'], false],
+  ['12月8日〜：学習するにつれて……', ['買い：なし', '買い：なし', '買い：なし'], true],
+];
 kit.slide('result', {
-  title: '結果',
-  stops: [2.8, 6.4, 8.4],
+  title: '通知がゼロに',
+  stops: [2.8, 5.6, 7.0],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'ところが', '鍛え直すほど通知は減って、12月8日からはゼロ', 64);
-    this.dots = dotGrid(g, { left: 140, top: 300, cols: 10, n: 50, pitch: 76, size: 54 });
-    this.cap = text(g, 'sub', 'left:140px;top:700px;width:800px', 'AIと審判を鍛え直したら、全50社が「見送り」に').style;
-    this.cap.fontWeight = 700;
-    const p = kit.h('<div class="panel" style="left:1040px;top:290px;width:760px;height:470px;display:flex;flex-direction:column;gap:16px">' +
-      '<p style="margin:0;font-size:32px;font-weight:700">これまでの「買い」約250回（5営業日後）</p>' +
-      '<p style="margin:10px 0 0;font-size:30px">勝率 <b>51%</b>　<span style="opacity:.6">（コイン投げ ＝ 50%）</span></p>' +
-      '<div style="height:36px;border-radius:10px;background:color-mix(in srgb, var(--second) 14%, transparent);position:relative">' +
-      '<div style="position:absolute;inset:0;width:51%;border-radius:10px;background:var(--main);transform-origin:0 50%"></div>' +
-      '<div style="position:absolute;left:50%;top:-8px;bottom:-8px;width:4px;background:var(--second)"></div></div>' +
-      '<p style="margin:14px 0 0;font-size:30px">1回あたりの平均</p>' +
-      '<div style="display:flex;align-items:center;gap:16px"><div style="width:280px;height:36px;border-radius:10px;background:var(--main);transform-origin:0 50%"></div><p style="margin:0;font-size:28px">値上がり <b>+0.4%</b></p></div>' +
-      '<div style="display:flex;align-items:center;gap:16px"><div style="width:210px;height:36px;border-radius:10px;background:var(--accent);transform-origin:0 50%"></div><p style="margin:0;font-size:28px">往復コストの想定 <b>0.3%</b></p></div></div>');
-    g.append(p);
-    this.panel = p.style;
-    const c = p.children;
-    this.wl = c[1].style; this.wb = c[2].firstChild.style; this.wm = c[2].lastChild.style;
-    this.al = c[3].style;
-    this.b1 = c[4].firstChild.style; this.t1 = c[4].lastChild.style;
-    this.b2 = c[5].firstChild.style; this.t2 = c[5].lastChild.style;
+    this.head = head(g, '結果', '最初は来ていた通知が、12月8日から「買い」ゼロに！');
+    this.panels = RS_CHAT.map(([label, msgs, zero], i) => {
+      const left = 140 + i * 900;
+      const l = text(g, 'eyebrow', 'left:' + left + 'px;top:270px;width:760px', label).style;
+      const p = kit.h('<div style="position:absolute;left:' + left + 'px;top:330px;width:740px;height:420px;box-sizing:border-box;border-radius:28px;background:#8CABD9;padding:34px 36px;display:flex;flex-direction:column;gap:24px;align-items:flex-start;box-shadow:0 18px 40px rgba(0,0,0,.10)"></div>');
+      const bs = msgs.map(m => {
+        const b = kit.h('<p style="margin:0;padding:18px 30px;background:#FFFFFF;border-radius:6px 30px 30px 30px;font-size:40px;font-weight:700;color:' + (zero ? '#F24B4B' : '#111111') + '"></p>');
+        b.textContent = m;
+        p.append(b);
+        return b.style;
+      });
+      g.append(p);
+      return { l, p: p.style, bs };
+    });
+    this.arrow = text(g, 'line', 'left:900px;top:480px;width:120px', '→').style;
+    this.why = text(g, 'line acc', 'left:140px;top:800px;width:1640px', '⇒ なぜ？？').style;
+    this.why.fontSize = '120px';
+    this.note = text(g, 'sub', 'left:1040px;top:980px;width:740px', '※ 吹き出しの銘柄数はイメージです').style;
+    this.note.fontSize = '24px'; this.note.textAlign = 'right';
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.panels.forEach((P, i) => {
+      const a = i === 0 ? 0.6 : 3.4;
+      P.l.opacity = eo(seg(t, a, a + 0.5));
+      rise(P.p, t, a);
+      P.bs.forEach((s, k) => {
+        const o = seg(t, a + 0.5 + k * 0.45, a + 0.95 + k * 0.45);
+        s.opacity = eo(o);
+        s.transform = 'scale(' + (0.7 + 0.3 * eob(o, 1.6)) + ')';
+        s.transformOrigin = '0 50%';
+      });
+    });
+    this.arrow.opacity = eo(seg(t, 3.0, 3.5));
+    this.note.opacity = eo(seg(t, 2.2, 2.7)) * 0.8;
+    const w = seg(t, 6.0, 6.6);
+    this.why.opacity = eo(w);
+    this.why.transform = 'scale(' + (0.7 + 0.3 * eob(w, 1.8)) + ')';
+    this.why.transformOrigin = '0 50%';
+  },
+});
+
+// 結果②：成績 -----------------------------------------------------------------
+kit.slide('score', {
+  title: '成績',
+  stops: [1.8, 5.4, 7.4],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, '調べてみると', '通知が来ていたころの「買い」も、ほぼトントンだった');
+    this.l0 = text(g, 'eyebrow', 'left:140px;top:270px;width:1640px', 'これまでの「買い」約250回の成績（5営業日後）').style;
+    const lab = (top, html) => { const w = kit.h('<div class="words" style="left:140px;top:' + top + 'px;width:1640px"><p style="font-size:36px">' + html + '</p></div>'); g.append(w); return w.style; };
+    this.wl = lab(340, '勝率 <b>51%</b>　<span style="opacity:.6">（コイン投げ ＝ 50%）</span>');
+    const tr = kit.h('<div style="position:absolute;left:140px;top:410px;width:1200px;height:60px;border-radius:14px;background:color-mix(in srgb, var(--second) 12%, transparent)">' +
+      '<div style="position:absolute;inset:0;width:51%;border-radius:14px;background:var(--main);transform-origin:0 50%"></div>' +
+      '<div style="position:absolute;left:50%;top:-12px;bottom:-12px;width:5px;background:var(--second)"></div></div>');
+    g.append(tr);
+    this.tr = tr.style; this.wb = tr.firstChild.style; this.wm = tr.lastChild.style;
+    this.al = lab(540, '1回あたりの平均');
+    const bar = (top, w, color, html) => {
+      const b = kit.h('<div style="position:absolute;left:140px;top:' + top + 'px;width:' + w + 'px;height:60px;border-radius:14px;background:' + color + ';transform-origin:0 50%"></div>');
+      const p = kit.h('<p style="position:absolute;margin:0;left:' + (140 + w + 26) + 'px;top:' + top + 'px;font-size:36px;line-height:60px">' + html + '</p>');
+      g.append(b, p);
+      return [b.style, p.style];
+    };
+    [this.b1, this.t1] = bar(610, 800, 'var(--main)', '値上がり <b>+0.4%</b>');
+    [this.b2, this.t2] = bar(690, 600, 'var(--accent)', '往復コストの想定 <b>0.3%</b>');
     const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px"><p class="line acc" style="font-size:58px">結論：コストを引くと、ほぼトントン。勝ててない</p></div>');
     g.append(e);
     this.end = e.style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
-    this.dots.forEach((s, i) => {
-      const o = eo(seg(t, 0.4 + i * 0.01, 0.8 + i * 0.01));
-      const off = eio(seg(t, 1.0 + i * 0.022, 1.4 + i * 0.022));
-      s.opacity = o * lerp(1, 0.22, off);
-      s.background = off > 0.5 ? 'var(--ground)' : 'var(--main)';
-    });
-    fade(this.cap, t, 2.2, 24);
-    rise(this.panel, t, 3.0);
-    fade(this.wl, t, 3.5, 16);
-    this.wb.transform = 'scaleX(' + eio(seg(t, 3.7, 4.4)) + ')';
-    this.wm.opacity = eo(seg(t, 4.2, 4.6));
-    fade(this.al, t, 4.6, 16);
-    this.b1.transform = 'scaleX(' + eio(seg(t, 4.9, 5.4)) + ')';
-    this.t1.opacity = eo(seg(t, 5.1, 5.5));
-    this.b2.transform = 'scaleX(' + eio(seg(t, 5.5, 6.0)) + ')';
-    this.t2.opacity = eo(seg(t, 5.7, 6.1));
-    fade(this.end, t, 7.0, 30, 0.7);
+    this.l0.opacity = eo(seg(t, 0.6, 1.1));
+    fade(this.wl, t, 2.0, 20);
+    this.tr.opacity = eo(seg(t, 2.2, 2.6));
+    this.wb.transform = 'scaleX(' + eio(seg(t, 2.4, 3.2)) + ')';
+    this.wm.opacity = eo(seg(t, 3.0, 3.4));
+    fade(this.al, t, 3.5, 20);
+    this.b1.transform = 'scaleX(' + eio(seg(t, 3.8, 4.4)) + ')';
+    this.t1.opacity = eo(seg(t, 4.1, 4.5));
+    this.b2.transform = 'scaleX(' + eio(seg(t, 4.5, 5.1)) + ')';
+    this.t2.opacity = eo(seg(t, 4.8, 5.2));
+    fade(this.end, t, 6.0, 30, 0.7);
   },
 });
 
