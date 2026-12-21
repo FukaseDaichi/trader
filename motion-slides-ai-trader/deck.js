@@ -482,62 +482,13 @@ kit.slide('whyq', {
   },
 });
 
-// なぜ① 審判が厳しすぎる？ ------------------------------------------------------------------
-const W3_L = [7, 23, 41], W3_R = [12, 30, 38];
-kit.slide('why3', {
-  title: 'なぜ① 審判？',
-  stops: [2.0, 5.2, 8.4, 10.0],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, 'なぜ？ ① 通知ゼロの犯人', '審判が厳しすぎる！……と思ったら、違った', 64);
-    const grid = (left, label, cap) => {
-      const l = text(g, '', 'left:' + left + 'px;top:300px;width:700px', label).style;
-      l.fontSize = '34px'; l.fontWeight = 700;
-      const dots = dotGrid(g, { left, top: 390, cols: 10, n: 50, pitch: 66, size: 46 });
-      dots.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
-      const c = text(g, 'sub', 'left:' + left + 'px;top:740px;width:760px', cap).style;
-      c.fontSize = '30px'; c.fontWeight = 700;
-      return { l, dots, c };
-    };
-    this.intro = text(g, 'sub', 'left:140px;top:232px;width:1700px', 'まぐれ合格が見つかって審判を厳しくしたら、全員不合格に。じゃあ、ゆるめれば解決？').style;
-    this.intro.fontSize = '30px';
-    this.L = grid(140, '予想をデタラメに並べ替えたAI', '運だけで合格：約3社（合格率5.7%）');
-    this.R = grid(1100, '本物のAI（審判を通りやすくしてみた）', '合格：3社');
-    const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px;gap:10px">' +
-      '<p class="line acc" style="font-size:54px">……同じ数じゃん。ゆるめても、通るのは「まぐれ」だけ</p>' +
-      '<p class="sub" style="font-size:30px">犯人は審判じゃなかった。そもそも、AIの予想が当たっていない</p></div>');
-    g.append(e);
-    this.end = e.style;
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    fade(this.intro, t, 0.5, 24);
-    const side = (S, lucky, a0, t1) => {
-      fade(S.l, t, a0, 24);
-      S.dots.forEach((s, i) => {
-        s.opacity = eo(seg(t, a0 + 0.2 + i * 0.01, a0 + 0.6 + i * 0.01));
-        const k = lucky.indexOf(i);
-        if (k < 0) return;
-        const p = seg(t, t1 + k * 0.6, t1 + 0.5 + k * 0.6);
-        s.background = p > 0.3 ? 'var(--main)' : 'var(--ground)';
-        s.borderColor = p > 0.3 ? 'var(--main)' : FAINT;
-        s.transform = 'scale(' + (1 + 0.35 * Math.sin(Math.PI * p)) + ')';
-      });
-      fade(S.c, t, t1 + 2.0, 24);
-    };
-    side(this.L, W3_L, 0.4, 2.4);
-    side(this.R, W3_R, 0.8, 5.6);
-    fade(this.end, t, 8.8, 30, 0.7);
-  },
-});
-
 // なぜ② AIの予想が微妙 ------------------------------------------------------------------
 kit.slide('why2', {
-  title: 'なぜ② AIの予想',
+  title: 'なぜ① 市場平均に勝ててない',
   stops: [1.6, 4.6, 7.0],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'なぜ？ ② 真犯人', 'AIの予想が、平均にすら勝てていなかった', 64);
+    this.head = head(g, 'なぜ？ ①', 'AIが、市場平均に勝ててない', 64);
     const row = (top, label, w, color) => {
       const l = text(g, '', 'left:140px;top:' + top + 'px;width:1640px', label).style;
       l.fontSize = '34px'; l.fontWeight = 700;
@@ -578,11 +529,11 @@ kit.slide('why2', {
 // なぜ③ そもそも平均に勝つのが難しい ------------------------------------------------------------------
 const WH1 = { left: 170, top: 360, px: 130, py: 106, size: 48, cols: 5, n: 20, me: 12, tx: 1100, ty: 560 };
 kit.slide('why1', {
-  title: 'なぜ③ そもそも',
+  title: 'なぜ② そもそも',
   stops: [1.8, 4.8, 7.0],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'なぜ？ ③ そもそも', '市場の平均に勝つのは、めちゃくちゃ難しい', 64);
+    this.head = head(g, 'なぜ？ ② そもそも', '市場の平均に勝つのは、めちゃくちゃ難しい', 64);
     this.lab = text(g, 'eyebrow', 'left:170px;top:290px', '世界中の投資家（プロもAIも）').style;
     let svg = '<svg class="art" viewBox="0 0 1920 1080">';
     const pos = [];
