@@ -369,15 +369,20 @@ kit.slide('gate', {
 // 結果の前のクッション -------------------------------------------------------
 kit.slide('cushion', {
   title: '結果はどうなった？',
-  stops: [1.8, 3.4],
+  stops: [1.8, 4.2],
   init(kit) {
     const g = ground();
-    const w = kit.h('<div class="words" style="left:140px;top:330px;width:1640px;gap:30px">' +
+    const w = kit.h('<div class="words" style="left:140px;top:210px;width:1640px;gap:30px">' +
       '<p class="eyebrow">仕組みは分かった</p>' +
       '<h2 class="line big">で、結果はどうなった？</h2>' +
       '<div style="height:10px;width:560px;border-radius:5px;background:var(--accent);transform-origin:0 50%"></div>' +
-      '<p class="sub">毎朝の LINE を、わくわくしながら待ってみた</p></div>');
+      '<p class="sub">最初のころは、毎朝 LINE に「買い」が届いていた。<br>わくわくしながら、楽しく見ていた</p></div>');
     g.append(w);
+    const c = kit.h('<div style="position:absolute;left:140px;top:720px;width:900px;height:200px;box-sizing:border-box;border-radius:28px;background:#8CABD9;display:flex;align-items:center;gap:22px;padding:0 36px;box-shadow:0 18px 40px rgba(0,0,0,.10)">' +
+      '<div style="flex:none;width:76px;height:76px;border-radius:50%;background:#06C755;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700">AI</div>' +
+      '<p style="margin:0;padding:22px 30px;background:#FFFFFF;color:#111111;border-radius:6px 30px 30px 30px;font-size:40px;font-weight:700">おはよう！今日の「買い」は 3銘柄</p></div>');
+    g.append(c);
+    this.chat = c.style;
     this.eye = w.children[0].style; this.name = w.children[1]; this.ul = w.children[2].style; this.sub = w.children[3].style;
   },
   render(t) {
@@ -385,6 +390,7 @@ kit.slide('cushion', {
     TextFx.fadeFromRight(this.name, t, 0.3, { dx: 30 });
     this.ul.transform = 'scaleX(' + eio(seg(t, 0.9, 1.6)) + ')';
     fade(this.sub, t, 2.2, 24, 0.6);
+    rise(this.chat, t, 3.2, 30, 0.7);
   },
 });
 
@@ -394,9 +400,9 @@ kit.slide('result', {
   stops: [2.8, 6.4, 8.4],
   init(kit) {
     const g = ground();
-    this.head = head(g, '結果', '12月8日から、買いの通知はゼロ', 64);
+    this.head = head(g, 'ところが', '鍛え直すほど通知は減って、12月8日からはゼロ', 64);
     this.dots = dotGrid(g, { left: 140, top: 300, cols: 10, n: 50, pitch: 76, size: 54 });
-    this.cap = text(g, 'sub', 'left:140px;top:700px;width:800px', '50社ぜんぶ「自信なし → 見送り」').style;
+    this.cap = text(g, 'sub', 'left:140px;top:700px;width:800px', 'AIと審判を鍛え直すうちに、50社ぜんぶ「見送り」に').style;
     this.cap.fontWeight = 700;
     const p = kit.h('<div class="panel" style="left:1040px;top:290px;width:760px;height:470px;display:flex;flex-direction:column;gap:16px">' +
       '<p style="margin:0;font-size:32px;font-weight:700">これまでの「買い」約250回（5営業日後）</p>' +
