@@ -104,7 +104,7 @@ kit.slide('aim', {
       g.append(p);
       return p.style;
     });
-    this.n1 = text(g, 'sub', 'left:140px;top:720px;width:1640px', 'いまは、最後のボタンだけ人間が押す。でも……').style;
+    this.n1 = text(g, 'sub', 'left:140px;top:720px;width:1640px', 'いまは自分で売買して様子を見る。').style;
     const d = kit.h('<div class="words" style="left:140px;top:800px;width:1640px;gap:6px">' +
       '<p class="eyebrow">でっかい夢</p><p class="line acc" style="font-size:76px">最終的には、売り買いまで完全自動化！</p></div>');
     g.append(d);
@@ -366,13 +366,35 @@ kit.slide('gate', {
   },
 });
 
+// 結果の前のクッション -------------------------------------------------------
+kit.slide('cushion', {
+  title: '結果はどうなった？',
+  stops: [1.8, 3.4],
+  init(kit) {
+    const g = ground();
+    const w = kit.h('<div class="words" style="left:140px;top:330px;width:1640px;gap:30px">' +
+      '<p class="eyebrow">仕組みは分かった</p>' +
+      '<h2 class="line big">で、結果はどうなった？</h2>' +
+      '<div style="height:10px;width:560px;border-radius:5px;background:var(--accent);transform-origin:0 50%"></div>' +
+      '<p class="sub">毎朝の LINE を、わくわくしながら待ってみた</p></div>');
+    g.append(w);
+    this.eye = w.children[0].style; this.name = w.children[1]; this.ul = w.children[2].style; this.sub = w.children[3].style;
+  },
+  render(t) {
+    this.eye.opacity = eo(seg(t, 0, 0.5));
+    TextFx.fadeFromRight(this.name, t, 0.3, { dx: 30 });
+    this.ul.transform = 'scaleX(' + eio(seg(t, 0.9, 1.6)) + ')';
+    fade(this.sub, t, 2.2, 24, 0.6);
+  },
+});
+
 // 6. 結果 -------------------------------------------------------------------
 kit.slide('result', {
   title: '結果',
   stops: [2.8, 6.4, 8.4],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'で、結果は？', '12月8日から、買いの通知はゼロ', 64);
+    this.head = head(g, '結果', '12月8日から、買いの通知はゼロ', 64);
     this.dots = dotGrid(g, { left: 140, top: 300, cols: 10, n: 50, pitch: 76, size: 54 });
     this.cap = text(g, 'sub', 'left:140px;top:700px;width:800px', '50社ぜんぶ「自信なし → 見送り」').style;
     this.cap.fontWeight = 700;
