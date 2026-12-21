@@ -25,7 +25,11 @@ const head = (g, eyebrow, title, size = 60, width = 1640) => {
   return w.style;
 };
 const text = (g, cls, style, str) => {
-  const w = kit.h('<div class="words" style="' + style + '"><p class="' + cls + '"></p></div>');
+  const w = kit.h('<div class="words" style="' + style + '"><p class="' + cls + '" style="font-size:inherit;font-weight:inherit"></p></div>');
+  // クラスの既定サイズを包みに移し、呼び出し側が包みの style で上書きできるようにする
+  const size = /\bline\b/.test(cls) ? 84 : /\bsub\b/.test(cls) ? 38 : /\beyebrow\b/.test(cls) ? 30 : 0;
+  if (size) w.style.fontSize = size + 'px';
+  if (/\b(line|eyebrow)\b/.test(cls)) w.style.fontWeight = 700;
   w.firstChild.textContent = str;
   g.append(w);
   return w;
@@ -171,7 +175,7 @@ kit.slide('team', {
 });
 
 // 4. ピックアップ（クッション） -----------------------------------------------
-const PK = [['① スカウト', true], ['② 1軍選抜', true], ['③ AI（予想）', false], ['④ 審判', true], ['⑤ LINE通知', false], ['⑥ 答え合わせ', false]];
+const PK = [['① スカウト', false], ['② 1軍選抜', false], ['③ AI（予想）', true], ['④ 審判', true], ['⑤ LINE通知', false], ['⑥ 答え合わせ', false]];
 kit.slide('pickup', {
   title: 'ピックアップ',
   stops: [1.8, 3.8],
@@ -179,7 +183,7 @@ kit.slide('pickup', {
     const g = ground();
     const w = kit.h('<div class="words" style="left:140px;top:200px;width:1640px;gap:20px">' +
       '<p class="eyebrow">ここからは</p>' +
-      '<h2 class="line" style="font-size:72px">3つだけピックアップして、お話しします</h2></div>');
+      '<h2 class="line" style="font-size:72px">2つだけピックアップして、お話しします</h2></div>');
     g.append(w);
     this.head = w.style;
     this.boxes = PK.map(([label], i) => {
@@ -188,7 +192,7 @@ kit.slide('pickup', {
       g.append(b);
       return b.style;
     });
-    this.sub = text(g, 'sub', 'left:140px;top:770px;width:1640px', 'スカウト・選抜・審判。ここが分かれば、だいたい分かる').style;
+    this.sub = text(g, 'sub', 'left:140px;top:770px;width:1640px', 'キモは AI（予想）と審判。ここが分かれば、だいたい分かる').style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
@@ -205,164 +209,207 @@ kit.slide('pickup', {
   },
 });
 
-// 5. スカウト ---------------------------------------------------------------
-const SC = { left: 140, top: 350, pitch: 76, size: 54, benchTop: 850 };
-const SC_PICK = [6, 17, 33];
-kit.slide('scout', {
-  title: 'スカウト',
-  stops: [2.2, 5.6, 7.6],
+// 5. AI（予想） -------------------------------------------------------------
+const AI_IN = ['直近の値動き', '出来高', '移動平均', '為替', '金利', '日経平均・TOPIX'];
+const AI_BAR = { left: 140, top: 720, w: 1640, h: 64 };
+kit.slide('ai', {
+  title: 'AI（予想）',
+  stops: [2.0, 5.0, 7.6, 9.2],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'ピックアップ① スカウト', '2週間に1回、AIが「強い会社」を探して2軍に入れる', 58);
-    this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '世の中の会社（日本の大型株）').style;
-    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', '2軍（候補リスト）').style;
-    this.world = dotGrid(g, { left: SC.left, top: SC.top, cols: 10, n: 40, pitch: SC.pitch, size: SC.size });
-    this.world.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
-    this.bench = dotGrid(g, { left: SC.left, top: SC.benchTop, cols: 10, n: 7, pitch: SC.pitch, size: SC.size });
-    this.bench.forEach(s => { s.background = 'var(--ground)'; });
-    const p = kit.h('<div class="panel" style="left:1040px;top:300px;width:760px;height:440px;display:flex;flex-direction:column;gap:20px">' +
-      '<p style="margin:0;font-size:34px;font-weight:700">スカウトの基準</p>' +
-      '<p style="margin:0;font-size:30px;line-height:1.5"><b>業績が強い</b>：AIが決算を読んで70点以上</p>' +
-      '<p style="margin:0;font-size:30px;line-height:1.5"><b>よく売買されている</b>：1日の取引が10億円以上</p>' +
-      '<p style="margin:0;font-size:34px;font-weight:700">→ 1回に最大3社まで、2軍へ</p></div>');
-    g.append(p);
-    this.panel = p.style;
-    this.rows = [...p.children].slice(1).map(e => e.style);
+    this.head = head(g, 'ピックアップ① AI（予想）', '今日のチャートを見て、「5営業日で上がる確率」を出す');
+    this.l1 = text(g, 'eyebrow', 'left:140px;top:270px;width:700px', 'AIが見るもの（毎日・1銘柄ずつ）').style;
+    const ch = kit.h('<div style="position:absolute;left:140px;top:330px;width:640px;display:flex;flex-wrap:wrap;gap:16px">' +
+      AI_IN.map(x => '<div class="chip" style="position:relative;font-size:30px">' + x + '</div>').join('') + '</div>');
+    g.append(ch);
+    this.chips = [...ch.children].map(e => e.style);
+    this.l2 = text(g, 'sub', 'left:140px;top:560px;width:700px', 'チャート系34種類 ＋ 世の中の動き11種類').style;
+    this.l2.fontSize = '28px';
+    const art = kit.h('<svg class="art" viewBox="0 0 1920 1080">' +
+      '<path d="M790 440 L 880 440" fill="none" stroke="var(--main)" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M1070 440 L 1160 440" fill="none" stroke="var(--main)" stroke-width="8" stroke-linecap="round"/></svg>');
+    g.append(art);
+    this.arrows = [...art.children].map(e => parts.stroke(e));
+    const ai = kit.h('<div style="position:absolute;left:885px;top:350px;width:180px;height:180px;border-radius:50%;background:var(--main);color:var(--ground);display:flex;align-items:center;justify-content:center;font-size:68px;font-weight:700">AI</div>');
+    g.append(ai);
+    this.ai = ai.style;
+    const out = kit.h('<div class="panel" style="left:1170px;top:310px;width:630px;height:270px;display:flex;flex-direction:column;gap:6px">' +
+      '<p style="margin:0;font-size:30px;font-weight:700">A社が5営業日で上がる確率</p>' +
+      '<p class="code" style="margin:0;font-size:130px;font-weight:700;line-height:1.2"></p></div>');
+    g.append(out);
+    this.out = out.style; this.num = out.children[1];
+    const B = AI_BAR, zone = (a, b, bg, label, fg) => '<div style="position:absolute;left:' + a + '%;width:' + (b - a) + '%;top:0;bottom:0;background:' + bg + ';color:' + fg + ';display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700">' + label + '</div>';
+    const bar = kit.h('<div style="position:absolute;left:' + B.left + 'px;top:' + B.top + 'px;width:' + B.w + 'px;height:' + B.h + 'px;border-radius:14px;overflow:hidden">' +
+      zone(0, 55, 'color-mix(in srgb, var(--second) 14%, var(--ground))', '見送り', 'var(--second)') +
+      zone(55, 70, 'color-mix(in srgb, var(--main) 55%, var(--ground))', 'やや買い', 'var(--ground)') +
+      zone(70, 100, 'var(--main)', '買い', 'var(--ground)') + '</div>');
+    g.append(bar);
+    this.bar = bar.style;
+    this.ticks = [55, 70].map(v => {
+      const tk = kit.h('<p style="position:absolute;margin:0;left:' + (B.left + B.w * v / 100 - 60) + 'px;top:' + (B.top + B.h + 8) + 'px;width:120px;text-align:center;font-size:28px;font-weight:700">' + v + '%</p>');
+      g.append(tk);
+      return tk.style;
+    });
+    const pt = kit.h('<div style="position:absolute;left:0;top:' + (B.top - 56) + 'px;width:0;height:0"><div style="position:absolute;left:-70px;top:-8px;width:140px;text-align:center;font-size:32px;font-weight:700;color:var(--accent)">72%</div>' +
+      '<div style="position:absolute;left:-16px;top:34px;border-left:16px solid transparent;border-right:16px solid transparent;border-top:22px solid var(--accent)"></div></div>');
+    g.append(pt);
+    this.pt = pt.style;
+    this.note = text(g, 'sub', 'left:140px;top:' + (B.top + B.h + 60) + 'px;width:1640px', '線の位置は銘柄ごとに自動で調整（多いのは55%と70%）').style;
+    this.note.fontSize = '28px';
+    const e = kit.h('<div class="words" style="left:140px;top:920px;width:1640px"><p class="line acc" style="font-size:48px">でも、これだけでは通知しない。次は審判へ</p></div>');
+    g.append(e);
+    this.end = e.style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
     this.l1.opacity = eo(seg(t, 0.4, 0.9));
-    this.l2.opacity = eo(seg(t, 1.2, 1.7));
-    this.bench.forEach((s, i) => { s.opacity = eo(seg(t, 1.3 + i * 0.03, 1.7 + i * 0.03)); });
-    this.world.forEach((s, i) => {
-      s.opacity = eo(seg(t, 0.5 + i * 0.012, 0.9 + i * 0.012));
-      const k = SC_PICK.indexOf(i);
-      if (k < 0) return;
-      const f = seg(t, 3.6 + k * 0.5, 4.1 + k * 0.5);
-      const m = eio(seg(t, 5.9 + k * 0.3, 6.9 + k * 0.3));
-      const dx = (7 + k - i % 10) * SC.pitch, dy = SC.benchTop - (SC.top + Math.floor(i / 10) * SC.pitch);
-      s.borderColor = f > 0.3 ? 'var(--accent)' : FAINT;
-      s.background = f > 0.3 && m < 0.9 ? 'var(--accent)' : 'var(--ground)';
-      if (m >= 0.9) s.borderColor = 'var(--main)';
-      s.transform = 'translate(' + (dx * m + Math.sin(Math.PI * m) * 60) + 'px,' + (dy * m) + 'px) scale(' + (1 + 0.3 * Math.sin(Math.PI * f)) + ')';
+    this.chips.forEach((s, i) => {
+      const o = seg(t, 0.6 + i * 0.12, 1.0 + i * 0.12);
+      s.opacity = eo(o);
+      s.transform = 'scale(' + (0.7 + 0.3 * eob(o, 1.6)) + ')';
     });
-    rise(this.panel, t, 2.4);
-    this.rows.forEach((s, i) => fade(s, t, 2.9 + i * 0.6, 20));
+    this.l2.opacity = eo(seg(t, 1.3, 1.8));
+    const a = seg(t, 1.0, 1.6);
+    this.ai.opacity = eo(a);
+    this.ai.transform = 'scale(' + (0.6 + 0.4 * eob(a, 1.7)) + ')';
+    this.arrows[0].set({ draw: eio(seg(t, 2.2, 2.8)) });
+    this.arrows[1].set({ draw: eio(seg(t, 2.9, 3.5)) });
+    rise(this.out, t, 3.3);
+    this.num.textContent = Math.round(72 * eio(seg(t, 3.7, 4.8))) + '%';
+    this.bar.opacity = eo(seg(t, 5.2, 5.8));
+    this.ticks.forEach(s => { s.opacity = eo(seg(t, 5.5, 6.0)); });
+    this.pt.opacity = eo(seg(t, 5.9, 6.3));
+    this.pt.transform = 'translateX(' + (AI_BAR.left + AI_BAR.w * 0.72 * eio(seg(t, 5.9, 7.0))) + 'px)';
+    this.note.opacity = eo(seg(t, 6.9, 7.4));
+    fade(this.end, t, 8.0, 30, 0.7);
   },
 });
 
-// 4. 1軍と2軍 ------------------------------------------------------------
-const RO = { left: 140, top: 350, pitch: 76, size: 54 };
-const RO_UP = 3, RO_DOWN = 44, RO_BENCH_TOP = 850;
-kit.slide('roster', {
-  title: '1軍と2軍',
-  stops: [2.2, 5.2, 6.6],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, 'ピックアップ② 1軍選抜', '1軍50社 ＋ 2軍10社。入れ替えは1日2社まで');
-    this.l1 = text(g, 'eyebrow', 'left:140px;top:280px', '1軍（AIに予想してもらえる50社）').style;
-    this.l2 = text(g, 'eyebrow', 'left:140px;top:780px', '2軍（候補リストの残り10社）').style;
-    this.top = dotGrid(g, { left: RO.left, top: RO.top, cols: 10, n: 50, pitch: RO.pitch, size: RO.size });
-    this.bench = dotGrid(g, { left: RO.left, top: RO_BENCH_TOP, cols: 10, n: 10, pitch: RO.pitch, size: RO.size });
-    this.bench.forEach(s => { s.background = 'var(--ground)'; });
-    const p = kit.h('<div class="panel" style="left:1040px;top:300px;width:760px;height:440px;display:flex;flex-direction:column;gap:22px">' +
-      '<p style="margin:0;font-size:34px;font-weight:700">毎日の採点（100点満点）</p>' +
-      '<div style="display:flex;height:64px;border-radius:12px;overflow:hidden;font-size:26px;font-weight:700;color:var(--ground)">' +
-      '<div style="flex:1;background:var(--main);display:flex;align-items:center;justify-content:center;transform-origin:0 50%">チャートの勢い 50点</div>' +
-      '<div style="flex:1;background:color-mix(in srgb, var(--main) 62%, var(--ground));display:flex;align-items:center;justify-content:center;transform-origin:0 50%">業績の強さ 50点</div></div>' +
-      '<p style="margin:0;font-size:30px;line-height:1.5">70点以上で、1軍の最下位より5点以上うえ</p>' +
-      '<p style="margin:0;font-size:34px;font-weight:700">→ 昇格（最下位は2軍へ）</p></div>');
-    g.append(p);
-    this.panel = p.style;
-    this.bars = [...p.children[1].children].map(e => e.style);
-    this.r1 = p.children[2].style; this.r2 = p.children[3].style;
-    this.foot = text(g, 'sub', 'left:1040px;top:800px;width:760px', '条件がきびしいので、入れ替えが無い日のほうが多い').style;
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    this.l1.opacity = eo(seg(t, 0.4, 0.9));
-    this.l2.opacity = eo(seg(t, 1.2, 1.7));
-    const m = eio(seg(t, 4.0, 5.0));
-    const dx = (RO_DOWN % 10 - RO_UP) * RO.pitch, dy = RO.top + Math.floor(RO_DOWN / 10) * RO.pitch - RO_BENCH_TOP;
-    const arc = Math.sin(Math.PI * m) * 70;
-    this.top.forEach((s, i) => {
-      const o = eo(seg(t, 0.5 + i * 0.012, 0.9 + i * 0.012));
-      s.opacity = o;
-      if (i === RO_DOWN) {
-        s.transform = 'translate(' + (-dx * m - arc) + 'px,' + (-dy * m) + 'px)';
-        s.background = m > 0.5 ? 'var(--ground)' : 'var(--main)';
-      }
-    });
-    this.bench.forEach((s, i) => {
-      s.opacity = eo(seg(t, 1.3 + i * 0.03, 1.7 + i * 0.03));
-      if (i === RO_UP) {
-        s.transform = 'translate(' + (dx * m + arc) + 'px,' + (dy * m) + 'px)';
-        s.background = m > 0.5 ? 'var(--main)' : 'var(--ground)';
-      }
-    });
-    rise(this.panel, t, 2.3);
-    this.bars[0].transform = 'scaleX(' + eio(seg(t, 2.8, 3.3)) + ')';
-    this.bars[1].transform = 'scaleX(' + eio(seg(t, 3.2, 3.7)) + ')';
-    fade(this.r1, t, 3.6, 20);
-    fade(this.r2, t, 4.1, 20);
-    fade(this.foot, t, 5.5, 24);
-  },
-});
-
-// 5. 審判 -------------------------------------------------------------------
-const GT_Y = [280, 530, 870];
-const GT_CARDS = [
-  ['A社：上がる確率 78%', '年3%に届かず', '見送り', false],
-  ['B社：上がる確率 74%', '4項目すべてクリア', '合格', true],
-  ['C社：上がる確率 81%', '売買が10回未満', '見送り', false],
-];
-const GT_ST = [
-  ['AIの予想', '「5日以内に上がる確率」を銘柄ごとに出す', 0.6],
-  ['審判：過去テスト', 'AIに見せていない直近約60日ぶんで、予想どおりに売買したつもりで成績を出す', 2.7, '合格ライン：手数料を引いて年3%以上 ／ 途中の下落は25%以内 ／ 売買10回以上 ／ 90%の確かさで「まぐれでない」'],
-  ['LINE へ', '受かった「買い」だけが届く', 7.4],
-];
+// 6. 審判①：AIの成績表 ------------------------------------------------------
+const GT_LINES = ['手数料を引いて年3%以上', '途中の下落は25%以内', '売買10回以上', 'まぐれでなく実力（次へ）'];
 kit.slide('gate', {
   title: '審判',
-  stops: [2.4, 6.4, 8.6],
+  stops: [2.4, 5.8, 8.2],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'ピックアップ③ 審判（ここがキモ）', 'AIが「上がる」と言っても、審判がOKしないと届かない', 58);
-    const svg = kit.h('<svg class="art" viewBox="0 0 1920 1080"><line x1="960" y1="475" x2="1860" y2="475" stroke="var(--main)" stroke-width="6" stroke-dasharray="22 14" stroke-linecap="round"/></svg>');
-    g.append(svg);
-    this.line = svg.firstChild.style;
-    this.st = GT_ST.map(([a, b, , c], i) => {
-      const w = kit.h('<div class="words" style="left:140px;top:' + GT_Y[i] + 'px;width:780px;gap:8px"><p style="font-size:40px;font-weight:700"></p><p class="sub" style="font-size:30px"></p></div>');
-      w.children[0].textContent = a; w.children[1].textContent = b;
-      if (c) {
-        const x = kit.h('<p style="font-size:28px;line-height:1.5;font-weight:700"></p>');
-        x.textContent = c;
-        w.append(x);
-      }
-      g.append(w);
-      return w.style;
-    });
-    this.cards = parts.cards(kit, GT_CARDS.map(([a, b, stamp, ok]) => ({ title: a, sub: b, stamp, ok })), { left: 980, top: 0, gap: 298, width: 284 });
-    this.cards.els.forEach(el => {
-      el.querySelector('.t').style.fontSize = '27px';
-      el.querySelector('.s').style.fontSize = '23px';
-      el.querySelector('.stamp').style.fontSize = '26px';
-      g.append(el);
-    });
+    this.head = head(g, 'ピックアップ② 審判', '審判が見るのは、株じゃなくて「AIの成績表」');
+    const bub = (top, h, who, say, accent) => {
+      const b = kit.h('<div class="panel" style="left:140px;top:' + top + 'px;width:720px;height:' + h + 'px;display:flex;flex-direction:column;gap:10px' + (accent ? ';border-color:var(--accent);border-width:5px' : '') + '">' +
+        '<p class="eyebrow" style="margin:0' + (accent ? ';color:var(--accent)' : '') + '"></p><p style="margin:0;font-size:42px;font-weight:700;line-height:1.4"></p></div>');
+      b.children[0].textContent = who; b.children[1].textContent = say;
+      g.append(b);
+      return b.style;
+    };
+    this.b1 = bub(290, 170, 'AI', '「A社、上がる！ 確率72%」', false);
+    this.b2 = bub(490, 250, '審判', '「そのAI、A社でここ60日、本当に当ててきたの？」', true);
+    const r = kit.rng(7);
+    let bars = '';
+    for (let i = 0; i < 60; i++) {
+      const v = (r() - 0.47) * 2, hgt = Math.max(6, Math.abs(v) * 90);
+      bars += '<div class="gate-bar" style="position:absolute;left:' + (i * 13) + 'px;' + (v >= 0 ? 'bottom:100px' : 'top:100px') + ';width:9px;height:' + hgt + 'px;border-radius:3px;background:' + (v >= 0 ? 'var(--accent)' : 'var(--main)') + ';transform-origin:50% ' + (v >= 0 ? '100%' : '0') + '"></div>';
+    }
+    const p = kit.h('<div class="panel" style="left:940px;top:290px;width:860px;height:450px;display:flex;flex-direction:column;gap:18px">' +
+      '<p style="margin:0;font-size:32px;font-weight:700">A社についての「AIの成績表」（直近約60日）</p>' +
+      '<div style="position:relative;height:200px;width:780px"><div style="position:absolute;left:0;right:0;top:99px;height:2px;background:color-mix(in srgb, var(--second) 40%, transparent)"></div>' + bars + '</div>' +
+      '<p class="sub" style="margin:0;font-size:28px">AIの言うとおりに売買したつもりで、毎日の損益をつける（赤＝儲け、紺＝損。手数料込み）</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.bars = [...p.querySelectorAll('.gate-bar')].map(e => e.style);
+    this.psub = p.children[2].style;
+    this.ll = text(g, 'eyebrow', 'left:140px;top:790px;width:800px', '合格ライン（ぜんぶ満たしたら通知OK）').style;
+    const row = kit.h('<div style="position:absolute;left:140px;top:850px;width:1700px;display:flex;gap:18px">' +
+      GT_LINES.map((x, i) => '<div class="chip" style="position:relative;font-size:30px' + (i === 3 ? ';background:var(--accent)' : '') + '">' + x + '</div>').join('') + '</div>');
+    g.append(row);
+    this.lines = [...row.children].map(e => e.style);
+    this.note = text(g, 'sub', 'left:1040px;top:990px;width:760px', '※ A社とグラフ・数字は説明用の例です').style;
+    this.note.fontSize = '24px'; this.note.textAlign = 'right';
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
-    this.st.forEach((s, i) => fade(s, t, GT_ST[i][2], 24));
-    this.line.opacity = eo(seg(t, 2.7, 3.2));
-    const pop = [], y = [], stamp = [], dim = [];
-    GT_CARDS.forEach(([, , , ok], i) => {
-      pop[i] = seg(t, 1.2 + i * 0.3, 1.7 + i * 0.3);
-      let yy = lerp(GT_Y[0], GT_Y[1], ei(seg(t, 3.6 + i * 0.15, 4.3 + i * 0.15)));
-      if (ok) yy = lerp(yy, GT_Y[2], eio(seg(t, 6.7, 7.5)));
-      y[i] = yy;
-      stamp[i] = seg(t, 4.8 + i * 0.3, 5.2 + i * 0.3);
-      dim[i] = ok ? 0 : eio(seg(t, 5.7, 6.3));
+    rise(this.b1, t, 0.6);
+    rise(this.b2, t, 1.5);
+    rise(this.panel, t, 2.7);
+    this.bars.forEach((s, i) => { s.transform = 'scaleY(' + eo(seg(t, 3.3 + i * 0.025, 3.7 + i * 0.025)) + ')'; });
+    this.psub.opacity = eo(seg(t, 5.0, 5.6));
+    this.note.opacity = eo(seg(t, 5.0, 5.6)) * 0.8;
+    this.ll.opacity = eo(seg(t, 6.0, 6.5));
+    this.lines.forEach((s, i) => {
+      const o = seg(t, 6.3 + i * 0.4, 6.8 + i * 0.4);
+      s.opacity = eo(o);
+      s.transform = 'translateY(' + lerp(20, 0, eob(o, 1.5)) + 'px)';
     });
-    this.cards.set({ pop, y, stamp, dim });
+  },
+});
+
+// 7. 審判②：まぐれチェック --------------------------------------------------
+const LK_VAL = [3, -2, 1, 4, -3, 2, -1, -2, 5, 1, -2, 1];
+const LK_ROWS = [[0, 3, 8, 8, 1, 5, 9, 2, 11, 3, 6, 0], [4, 2, 5, 7, 0, 9, 10, 3, 1, 11, 6, 8], [4, 4, 7, 1, 10, 6, 2, 4, 7, 11, 1, 9]];
+const LK_PCT = 0.62;
+kit.slide('luck', {
+  title: 'まぐれチェック',
+  stops: [2.2, 6.0, 9.0, 10.6],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'ピックアップ② 審判（つづき）', 'まぐれ？ 実力？ を「2000回のくじ引き」で確かめる');
+    const blocks = (top, idx, h) => idx.map((k, i) => {
+      const pos = LK_VAL[k] > 0;
+      const b = kit.h('<div style="position:absolute;left:' + (140 + i * 112) + 'px;top:' + top + 'px;width:100px;height:' + h + 'px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--ground);background:' + (pos ? 'var(--accent)' : 'var(--main)') + '">' + (pos ? '＋' : '−') + '</div>');
+      g.append(b);
+      return b.style;
+    });
+    this.l0 = text(g, 'eyebrow', 'left:140px;top:262px;width:1300px', '本物の成績表：60日を5日ずつ、12個の束に分ける').style;
+    this.orig = blocks(312, LK_VAL.map((_, i) => i), 60);
+    this.l1 = text(g, 'eyebrow', 'left:140px;top:408px;width:1300px', '束をくじ引きで選び直して「もしもの60日」を作る').style;
+    this.rows = LK_ROWS.map((idx, r) => {
+      const sum = idx.reduce((a, k) => a + LK_VAL[k], 0);
+      const res = text(g, '', 'left:1500px;top:' + (462 + r * 72) + 'px;width:320px', sum > 0 ? '→ プラス' : '→ マイナス');
+      res.style.fontSize = '34px'; res.style.fontWeight = 700; res.style.lineHeight = '52px';
+      return { bs: blocks(460 + r * 72, idx, 52), res: res.style };
+    });
+    this.more = text(g, '', 'left:140px;top:680px;width:1300px', '……これを2000回くり返す').style;
+    this.more.fontSize = '34px'; this.more.fontWeight = 700;
+    this.l2 = text(g, 'eyebrow', 'left:140px;top:770px;width:1300px', '2000回のうち、プラスだった割合').style;
+    const tr = kit.h('<div style="position:absolute;left:140px;top:826px;width:1200px;height:60px;border-radius:14px;background:color-mix(in srgb, var(--second) 12%, transparent)">' +
+      '<div style="position:absolute;inset:0;width:' + (LK_PCT * 100) + '%;border-radius:14px;background:var(--main);transform-origin:0 50%"></div>' +
+      '<div style="position:absolute;left:90%;top:-14px;bottom:-14px;width:6px;background:var(--accent)"></div>' +
+      '<p style="position:absolute;margin:0;left:calc(90% - 130px);top:-56px;width:260px;text-align:center;font-size:28px;font-weight:700;color:var(--accent)">合格ライン 90%</p></div>');
+    g.append(tr);
+    this.tr = tr.style; this.fill = tr.children[0].style;
+    this.val = kit.h('<p style="position:absolute;margin:0;left:1370px;top:826px;width:460px;font-size:34px;font-weight:700;line-height:60px"></p>');
+    g.append(this.val);
+    const e = kit.h('<div class="words" style="left:140px;top:930px;width:1700px"><p class="line acc" style="font-size:40px">9割以上プラスなら「実力」と認めて LINE へ。届かなければ、AIが強気でも止める</p></div>');
+    g.append(e);
+    this.end = e.style;
+    this.note = text(g, 'sub', 'left:1340px;top:262px;width:460px', '※ 数字は説明用の例です').style;
+    this.note.fontSize = '24px'; this.note.textAlign = 'right';
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.l0.opacity = eo(seg(t, 0.5, 1.0));
+    this.note.opacity = eo(seg(t, 0.5, 1.0)) * 0.8;
+    this.orig.forEach((s, i) => {
+      const o = seg(t, 0.8 + i * 0.07, 1.2 + i * 0.07);
+      s.opacity = eo(o);
+      s.transform = 'scale(' + (0.6 + 0.4 * eob(o, 1.6)) + ')';
+    });
+    this.l1.opacity = eo(seg(t, 2.4, 2.9));
+    this.rows.forEach((R, r) => {
+      const a = 2.8 + r * 0.9;
+      R.bs.forEach((s, i) => {
+        const o = seg(t, a + i * 0.04, a + 0.3 + i * 0.04);
+        s.opacity = eo(o);
+        s.transform = 'translateY(' + lerp(-24, 0, eo(o)) + 'px)';
+      });
+      R.res.opacity = eo(seg(t, a + 0.6, a + 0.9));
+    });
+    fade(this.more, t, 5.4, 20);
+    this.l2.opacity = eo(seg(t, 6.2, 6.7));
+    this.tr.opacity = eo(seg(t, 6.4, 6.9));
+    const f = eio(seg(t, 6.9, 8.2));
+    this.fill.transform = 'scaleX(' + f + ')';
+    this.val.textContent = Math.round(LK_PCT * 100 * f) + '%' + (t >= 8.3 ? ' → 届かず「見送り」' : '');
+    this.val.style.opacity = eo(seg(t, 6.9, 7.2));
+    fade(this.end, t, 9.4, 30, 0.7);
   },
 });
 
