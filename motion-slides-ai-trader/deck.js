@@ -482,106 +482,68 @@ kit.slide('whyq', {
   },
 });
 
-// なぜ② AIの予想が微妙 ------------------------------------------------------------------
-kit.slide('why2', {
-  title: 'なぜ① 市場平均に勝ててない',
-  stops: [1.6, 4.6, 7.0],
+// なぜ① 市場平均こそ最強 -----------------------------------------------------
+kit.slide('why-market', {
+  title: 'なぜ① 市場平均こそ最強',
+  stops: [2.4, 5.8, 7.6],
   init(kit) {
     const g = ground();
-    this.head = head(g, 'なぜ？ ①', 'AIが、市場平均に勝ててない', 64);
-    const row = (top, label, w, color) => {
-      const l = text(g, '', 'left:140px;top:' + top + 'px;width:1640px', label).style;
-      l.fontSize = '34px'; l.fontWeight = 700;
-      const tr = kit.h('<div style="position:absolute;left:140px;top:' + (top + 66) + 'px;width:1200px;height:72px;border-radius:14px;background:color-mix(in srgb, var(--second) 10%, transparent)">' +
-        '<div style="width:' + w + 'px;height:100%;border-radius:14px;background:' + color + ';transform-origin:0 50%"></div></div>');
-      g.append(tr);
-      const v = kit.h('<p class="code" style="position:absolute;margin:0;left:' + (140 + w + 30) + 'px;top:' + (top + 62) + 'px;font-size:64px;font-weight:700;line-height:80px;color:' + color + '"></p>');
-      g.append(v);
-      return { l, tr: tr.style, bar: tr.firstChild.style, v };
-    };
-    this.r1 = row(290, 'AIが「これ！」と選んだ上位10銘柄の成績（5日間・平均との差）', 400, 'var(--main)');
-    this.r2 = row(490, 'そのうえ、売り買いするたびにかかるコスト（検証での想定）', 1200, 'var(--accent)');
-    const p = kit.h('<div class="panel" style="left:140px;top:730px;width:1640px;display:flex;flex-direction:column;gap:14px">' +
-      '<p style="margin:0;font-size:38px;font-weight:700">選んでも平均に負けて、動くたびに手数料がかさむ</p>' +
-      '<p class="sub" style="margin:0;font-size:32px">手数料ゼロ（往復0.10%以下）で計算し直しても、「偶然じゃない」と言える儲けは残らなかった</p></div>');
-    g.append(p);
-    this.panel = p.style;
-    this.q = p.children[1].style;
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    [this.r1, this.r2].forEach((r, i) => {
-      fade(r.l, t, 0.5 + i * 0.4, 24);
-      r.tr.opacity = eo(seg(t, 0.7 + i * 0.4, 1.2 + i * 0.4));
-    });
-    const a = eio(seg(t, 1.9, 2.7)), b = eio(seg(t, 2.9, 4.2));
-    this.r1.bar.transform = 'scaleX(' + a + ')';
-    this.r1.v.textContent = '−' + (0.10 * a).toFixed(2) + '%（平均に負け）';
-    this.r1.v.style.opacity = eo(seg(t, 1.9, 2.2));
-    this.r2.bar.transform = 'scaleX(' + b + ')';
-    this.r2.v.textContent = (0.30 * b).toFixed(2) + '%';
-    this.r2.v.style.opacity = eo(seg(t, 3.6, 4.2));
-    rise(this.panel, t, 5.0);
-    fade(this.q, t, 5.8, 20);
-  },
-});
-
-// なぜ③ そもそも平均に勝つのが難しい ------------------------------------------------------------------
-const WH1 = { left: 170, top: 360, px: 130, py: 106, size: 48, cols: 5, n: 20, me: 12, tx: 1100, ty: 560 };
-kit.slide('why1', {
-  title: 'なぜ② そもそも',
-  stops: [1.8, 4.8, 7.0],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, 'なぜ？ ② そもそも', '市場の平均に勝つのは、めちゃくちゃ難しい', 64);
-    this.lab = text(g, 'eyebrow', 'left:170px;top:290px', '世界中の投資家（プロもAIも）').style;
-    let svg = '<svg class="art" viewBox="0 0 1920 1080">';
-    const pos = [];
-    for (let i = 0; i < WH1.n; i++) {
-      const x = WH1.left + (i % WH1.cols) * WH1.px + WH1.size / 2, y = WH1.top + Math.floor(i / WH1.cols) * WH1.py + WH1.size / 2;
-      pos.push([x, y]);
-      svg += '<line x1="' + x + '" y1="' + y + '" x2="' + WH1.tx + '" y2="' + WH1.ty + '" stroke="' + (i === WH1.me ? 'var(--accent)' : FAINT) + '" stroke-width="' + (i === WH1.me ? 6 : 4) + '" stroke-linecap="round"/>';
-    }
-    const art = kit.h(svg + '</svg>');
-    g.append(art);
-    this.lines = [...art.children].map(l => parts.stroke(l));
-    this.dots = pos.map(([x, y], i) => {
-      const d = kit.h('<div style="position:absolute;left:' + (x - WH1.size / 2) + 'px;top:' + (y - WH1.size / 2) + 'px;width:' + WH1.size + 'px;height:' + WH1.size +
-        'px;border-radius:50%;background:' + (i === WH1.me ? 'var(--accent)' : 'var(--main)') + '"></div>');
-      g.append(d);
-      return d.style;
-    });
-    const mx = pos[WH1.me];
-    this.me = text(g, 'acc', 'left:' + (mx[0] - 70) + 'px;top:' + (mx[1] + 26) + 'px', 'うちのAI').style;
-    this.me.fontSize = '28px'; this.me.fontWeight = 700;
-    const p = kit.h('<div class="panel" style="left:1100px;top:380px;width:700px;height:360px;display:flex;flex-direction:column;gap:28px">' +
-      '<p style="margin:0;font-size:34px;font-weight:700">みんなが見ている材料</p>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:18px">' +
-      ['過去の株価', '出来高', '為替', '金利'].map(s => '<div class="chip" style="position:relative">' + s + '</div>').join('') + '</div>' +
-      '<p class="sub" style="margin:0;font-size:28px">うちのAIが見ているのも、これ</p></div>');
-    g.append(p);
-    this.panel = p.style;
-    this.cap = text(g, 'sub', 'left:170px;top:790px;width:800px', '全員、同じ画面を見て売り買いしている').style;
-    this.cap.fontWeight = 700;
-    const e = kit.h('<div class="words" style="left:170px;top:870px;width:1640px;gap:10px">' +
-      '<p style="font-size:44px;font-weight:700">全員が同じ天気予報を見てる街で、傘を売ろうとしてる状態</p>' +
-      '<p class="sub" style="font-size:30px">格言「株でいちばん儲けているのは死人」＝ ヘタに売買せず、買って放置がいちばん強い</p></div>');
+    this.head = head(g, 'なぜ？ ①', 'AIが「市場平均こそ最強」と気づいてしまった', 64);
+    const q = kit.h('<div class="paper" style="left:140px;top:280px;width:1640px;height:230px;display:flex;flex-direction:column;justify-content:center;gap:10px">' +
+      '<p class="eyebrow" style="margin:0;font-size:30px">こんな格言がある</p>' +
+      '<p style="margin:0;font-size:76px;font-weight:700;line-height:1.3">「株でいちばん儲けているのは、死人」</p></div>');
+    g.append(q);
+    this.q = q.style;
+    this.lab = text(g, 'eyebrow', 'left:140px;top:550px;width:1640px', 'どういう意味？').style;
+    const mk = (top, str) => { const w = text(g, '', 'left:140px;top:' + top + 'px;width:1700px', str).style; w.fontSize = '44px'; w.fontWeight = 700; return w; };
+    this.m1 = mk(600, '・買って“放置”していても、ある程度は上がり続ける');
+    this.m2 = mk(680, '・短期で売り買いしても、コストがかかるだけで市場平均には勝てない');
+    this.ev = text(g, 'sub', 'left:140px;top:770px;width:1700px', 'うちの実測：AIが選んだ上位10銘柄は平均より −0.10%（5日間）。売買コストは1往復 0.30%').style;
+    this.ev.fontSize = '28px';
+    const e = kit.h('<div class="words" style="left:140px;top:860px;width:1700px"><p class="line acc" style="font-size:60px">……という、シンプルな原則に行きついた</p></div>');
     g.append(e);
     this.end = e.style;
   },
   render(t) {
     fade(this.head, t, 0, 30, 0.6);
-    this.lab.opacity = eo(seg(t, 0.3, 0.8));
-    this.dots.forEach((s, i) => {
-      const o = seg(t, 0.4 + i * 0.03, 0.8 + i * 0.03);
-      s.opacity = eo(o);
-      s.transform = 'scale(' + (0.6 + 0.4 * eob(o, 1.7)) + ')';
+    rise(this.q, t, 0.9, 30, 0.8);
+    this.lab.opacity = eo(seg(t, 2.6, 3.1));
+    fade(this.m1, t, 3.0, 24);
+    fade(this.m2, t, 4.0, 24);
+    this.ev.opacity = eo(seg(t, 5.0, 5.6));
+    fade(this.end, t, 6.4, 30, 0.7);
+  },
+});
+
+// なぜ② AIの言い訳 -----------------------------------------------------------
+const EXC = [
+  ['相手が、いちばん研究されている有名大型株', 'プロが山ほど張りついていて、「割安なのに放置されてる」みたいなスキが残りにくい'],
+  ['材料が、みんなと同じ', '株価・出来高・為替・金利は世界中が見ているから、もう株価に織り込まれている。そこから「次に上がる株」を当てても、差がつかない'],
+  ['5営業日という短さ', '1週間の値動きは、ほとんどがニュースや気分で決まる偶然。偶然の中から法則を探すと、過去のたまたまを「法則だ！」と勘違いしやすい'],
+];
+kit.slide('excuse', {
+  title: 'なぜ② AIの言い訳',
+  stops: [1.4, 3.2, 5.0, 6.8],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'なぜ？ ②', 'AIの言い訳', 72);
+    this.cards = EXC.map(([a, b], i) => {
+      const p = kit.h('<div class="panel" style="left:140px;top:' + (270 + i * 240) + 'px;width:1640px;height:215px;display:flex;align-items:center;gap:36px">' +
+        '<div style="flex:none;width:110px;height:110px;border-radius:50%;background:var(--main);color:var(--ground);display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:700">' + (i + 1) + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:42px;font-weight:700"></p><p class="sub" style="margin:0;font-size:29px;line-height:1.5"></p></div></div>');
+      const ps = p.querySelectorAll('p');
+      ps[0].textContent = a; ps[1].textContent = b;
+      g.append(p);
+      return p.style;
     });
-    this.me.opacity = eo(seg(t, 1.1, 1.6));
-    rise(this.panel, t, 0.9);
-    this.lines.forEach((l, i) => l.set({ draw: eio(seg(t, 2.0 + i * 0.08, 2.7 + i * 0.08)) }));
-    fade(this.cap, t, 4.2, 24);
-    fade(this.end, t, 5.3, 30, 0.7);
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    this.cards.forEach((s, i) => {
+      const o = seg(t, 1.7 + i * 1.8, 2.4 + i * 1.8);
+      s.opacity = eo(o);
+      s.transform = 'translateY(' + lerp(30, 0, eob(o, 1.5)) + 'px)';
+    });
   },
 });
 
