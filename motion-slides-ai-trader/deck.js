@@ -286,7 +286,7 @@ kit.slide('ai', {
 });
 
 // 6. 審判①：AIの成績表 ------------------------------------------------------
-const GT_LINES = ['手数料を引いて年3%以上', '途中の下落は25%以内', '売買10回以上', 'まぐれでなく実力（次へ）'];
+const GT_LINES = ['手数料を引いて年3%以上', '途中の下落は25%以内', '売買10回以上', 'まぐれでなく実力（90%の確かさ）'];
 kit.slide('gate', {
   title: '審判',
   stops: [2.4, 5.8, 8.2],
@@ -338,78 +338,6 @@ kit.slide('gate', {
       s.opacity = eo(o);
       s.transform = 'translateY(' + lerp(20, 0, eob(o, 1.5)) + 'px)';
     });
-  },
-});
-
-// 7. 審判②：まぐれチェック --------------------------------------------------
-const LK_VAL = [3, -2, 1, 4, -3, 2, -1, -2, 5, 1, -2, 1];
-const LK_ROWS = [[0, 3, 8, 8, 1, 5, 9, 2, 11, 3, 6, 0], [4, 2, 5, 7, 0, 9, 10, 3, 1, 11, 6, 8], [4, 4, 7, 1, 10, 6, 2, 4, 7, 11, 1, 9]];
-const LK_PCT = 0.62;
-kit.slide('luck', {
-  title: 'まぐれチェック',
-  stops: [2.2, 6.0, 9.0, 10.6],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, 'ピックアップ② 審判（つづき）', 'まぐれ？ 実力？ を「2000回のくじ引き」で確かめる');
-    const blocks = (top, idx, h) => idx.map((k, i) => {
-      const pos = LK_VAL[k] > 0;
-      const b = kit.h('<div style="position:absolute;left:' + (140 + i * 112) + 'px;top:' + top + 'px;width:100px;height:' + h + 'px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--ground);background:' + (pos ? 'var(--accent)' : 'var(--main)') + '">' + (pos ? '＋' : '−') + '</div>');
-      g.append(b);
-      return b.style;
-    });
-    this.l0 = text(g, 'eyebrow', 'left:140px;top:262px;width:1300px', '本物の成績表：60日を5日ずつ、12個の束に分ける').style;
-    this.orig = blocks(312, LK_VAL.map((_, i) => i), 60);
-    this.l1 = text(g, 'eyebrow', 'left:140px;top:408px;width:1300px', '束をくじ引きで選び直して「もしもの60日」を作る').style;
-    this.rows = LK_ROWS.map((idx, r) => {
-      const sum = idx.reduce((a, k) => a + LK_VAL[k], 0);
-      const res = text(g, '', 'left:1500px;top:' + (462 + r * 72) + 'px;width:320px', sum > 0 ? '→ プラス' : '→ マイナス');
-      res.style.fontSize = '34px'; res.style.fontWeight = 700; res.style.lineHeight = '52px';
-      return { bs: blocks(460 + r * 72, idx, 52), res: res.style };
-    });
-    this.more = text(g, '', 'left:140px;top:680px;width:1300px', '……これを2000回くり返す').style;
-    this.more.fontSize = '34px'; this.more.fontWeight = 700;
-    this.l2 = text(g, 'eyebrow', 'left:140px;top:770px;width:1300px', '2000回のうち、プラスだった割合').style;
-    const tr = kit.h('<div style="position:absolute;left:140px;top:826px;width:1200px;height:60px;border-radius:14px;background:color-mix(in srgb, var(--second) 12%, transparent)">' +
-      '<div style="position:absolute;inset:0;width:' + (LK_PCT * 100) + '%;border-radius:14px;background:var(--main);transform-origin:0 50%"></div>' +
-      '<div style="position:absolute;left:90%;top:-14px;bottom:-14px;width:6px;background:var(--accent)"></div>' +
-      '<p style="position:absolute;margin:0;left:calc(90% - 130px);top:-56px;width:260px;text-align:center;font-size:28px;font-weight:700;color:var(--accent)">合格ライン 90%</p></div>');
-    g.append(tr);
-    this.tr = tr.style; this.fill = tr.children[0].style;
-    this.val = kit.h('<p style="position:absolute;margin:0;left:1370px;top:826px;width:460px;font-size:34px;font-weight:700;line-height:60px"></p>');
-    g.append(this.val);
-    const e = kit.h('<div class="words" style="left:140px;top:930px;width:1700px"><p class="line acc" style="font-size:40px">9割以上プラスなら「実力」と認めて LINE へ。届かなければ、AIが強気でも止める</p></div>');
-    g.append(e);
-    this.end = e.style;
-    this.note = text(g, 'sub', 'left:1340px;top:262px;width:460px', '※ 数字は説明用の例です').style;
-    this.note.fontSize = '24px'; this.note.textAlign = 'right';
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    this.l0.opacity = eo(seg(t, 0.5, 1.0));
-    this.note.opacity = eo(seg(t, 0.5, 1.0)) * 0.8;
-    this.orig.forEach((s, i) => {
-      const o = seg(t, 0.8 + i * 0.07, 1.2 + i * 0.07);
-      s.opacity = eo(o);
-      s.transform = 'scale(' + (0.6 + 0.4 * eob(o, 1.6)) + ')';
-    });
-    this.l1.opacity = eo(seg(t, 2.4, 2.9));
-    this.rows.forEach((R, r) => {
-      const a = 2.8 + r * 0.9;
-      R.bs.forEach((s, i) => {
-        const o = seg(t, a + i * 0.04, a + 0.3 + i * 0.04);
-        s.opacity = eo(o);
-        s.transform = 'translateY(' + lerp(-24, 0, eo(o)) + 'px)';
-      });
-      R.res.opacity = eo(seg(t, a + 0.6, a + 0.9));
-    });
-    fade(this.more, t, 5.4, 20);
-    this.l2.opacity = eo(seg(t, 6.2, 6.7));
-    this.tr.opacity = eo(seg(t, 6.4, 6.9));
-    const f = eio(seg(t, 6.9, 8.2));
-    this.fill.transform = 'scaleX(' + f + ')';
-    this.val.textContent = Math.round(LK_PCT * 100 * f) + '%' + (t >= 8.3 ? ' → 届かず「見送り」' : '');
-    this.val.style.opacity = eo(seg(t, 6.9, 7.2));
-    fade(this.end, t, 9.4, 30, 0.7);
   },
 });
 
