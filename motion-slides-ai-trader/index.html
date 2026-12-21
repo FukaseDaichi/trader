@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI株トレーダー、育ててみた（そして勝てなかった）</title>
-<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、検証の結果勝てていないこと、その理由3つを野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、13枚の紺と赤のアニメーション付き解説デッキ。">
+<meta name="claude:search" content="日本株の値上がりを予想してLINEで知らせるAIの仕組みと、通知がゼロになり勝ててもいなかったという結果、その原因を野球チームにたとえて説明するスライド。クリックで1枚ずつ図が動いて進む、14枚の紺と赤のアニメーション付き解説デッキ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -866,14 +866,14 @@ kit.slide('cushion', {
 // 結果①：通知がゼロに ---------------------------------------------------------
 const RS_CHAT = [
   ['最初のころ：買いも売りも届いていた', ['買い：3銘柄', '売り：1銘柄', '買い：2銘柄'], false],
-  ['12月8日〜：学習するにつれて……', ['買い：なし', '買い：なし', '買い：なし'], true],
+  ['12月8日〜：ぱったり止まった', ['買い：なし', '買い：なし', '買い：なし'], true],
 ];
 kit.slide('result', {
-  title: '通知がゼロに',
-  stops: [2.8, 5.6, 7.0],
+  title: '結果① 通知がゼロ',
+  stops: [2.8, 5.6],
   init(kit) {
     const g = ground();
-    this.head = head(g, '結果', '最初は来ていた通知が、12月8日から「買い」ゼロに！');
+    this.head = head(g, '結果①', '最初は来ていた通知が、12月8日から「買い」ゼロに！');
     this.panels = RS_CHAT.map(([label, msgs, zero], i) => {
       const left = 140 + i * 900;
       const l = text(g, 'eyebrow', 'left:' + left + 'px;top:270px;width:760px', label).style;
@@ -888,9 +888,7 @@ kit.slide('result', {
       return { l, p: p.style, bs };
     });
     this.arrow = text(g, 'line', 'left:900px;top:480px;width:120px', '→').style;
-    this.why = text(g, 'line acc', 'left:140px;top:800px;width:1640px', '⇒ なぜ？？').style;
-    this.why.fontSize = '120px';
-    this.note = text(g, 'sub', 'left:1040px;top:980px;width:740px', '※ 吹き出しの銘柄数はイメージです').style;
+    this.note = text(g, 'sub', 'left:1040px;top:790px;width:740px', '※ 吹き出しの銘柄数はイメージです').style;
     this.note.fontSize = '24px'; this.note.textAlign = 'right';
   },
   render(t) {
@@ -908,20 +906,16 @@ kit.slide('result', {
     });
     this.arrow.opacity = eo(seg(t, 3.0, 3.5));
     this.note.opacity = eo(seg(t, 2.2, 2.7)) * 0.8;
-    const w = seg(t, 6.0, 6.6);
-    this.why.opacity = eo(w);
-    this.why.transform = 'scale(' + (0.7 + 0.3 * eob(w, 1.8)) + ')';
-    this.why.transformOrigin = '0 50%';
   },
 });
 
 // 結果②：成績 -----------------------------------------------------------------
 kit.slide('score', {
-  title: '成績',
+  title: '結果② 勝ててなかった',
   stops: [1.8, 5.4, 7.4],
   init(kit) {
     const g = ground();
-    this.head = head(g, '調べてみると', '通知が来ていたころの「買い」も、ほぼトントンだった');
+    this.head = head(g, '結果②', 'そもそも、通知が来ていたころも勝ててなかった');
     this.l0 = text(g, 'eyebrow', 'left:140px;top:270px;width:1640px', 'これまでの「買い」約250回の成績（5営業日後）').style;
     const lab = (top, html) => { const w = kit.h('<div class="words" style="left:140px;top:' + top + 'px;width:1640px"><p style="font-size:36px">' + html + '</p></div>'); g.append(w); return w.style; };
     this.wl = lab(340, '勝率 <b>51%</b>　<span style="opacity:.6">（コイン投げ ＝ 50%）</span>');
@@ -959,14 +953,130 @@ kit.slide('score', {
   },
 });
 
-// 7. 理由① ------------------------------------------------------------------
+// なぜ？（クッション） -------------------------------------------------------
+kit.slide('whyq', {
+  title: 'なぜ？',
+  stops: [1.6, 3.2],
+  init(kit) {
+    const g = ground();
+    const w = kit.h('<div class="words" style="left:140px;top:300px;width:1640px;gap:30px">' +
+      '<p class="eyebrow">通知はゼロ。そもそも勝ててもいなかった</p>' +
+      '<h2 class="line acc" style="font-size:220px;line-height:1.1">なぜ？？</h2>' +
+      '<p class="sub">犯人さがし、スタート</p></div>');
+    g.append(w);
+    this.eye = w.children[0].style; this.name = w.children[1].style; this.sub = w.children[2].style;
+  },
+  render(t) {
+    this.eye.opacity = eo(seg(t, 0, 0.5));
+    const o = seg(t, 0.5, 1.2);
+    this.name.opacity = eo(o);
+    this.name.transform = 'scale(' + (0.7 + 0.3 * eob(o, 1.8)) + ')';
+    this.name.transformOrigin = '0 50%';
+    fade(this.sub, t, 2.2, 24, 0.6);
+  },
+});
+
+// なぜ① 審判が厳しすぎる？ ------------------------------------------------------------------
+const W3_L = [7, 23, 41], W3_R = [12, 30, 38];
+kit.slide('why3', {
+  title: 'なぜ① 審判？',
+  stops: [2.0, 5.2, 8.4, 10.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'なぜ？ ① 通知ゼロの犯人', '審判が厳しすぎる！……と思ったら、違った', 64);
+    const grid = (left, label, cap) => {
+      const l = text(g, '', 'left:' + left + 'px;top:300px;width:700px', label).style;
+      l.fontSize = '34px'; l.fontWeight = 700;
+      const dots = dotGrid(g, { left, top: 390, cols: 10, n: 50, pitch: 66, size: 46 });
+      dots.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
+      const c = text(g, 'sub', 'left:' + left + 'px;top:740px;width:760px', cap).style;
+      c.fontSize = '30px'; c.fontWeight = 700;
+      return { l, dots, c };
+    };
+    this.intro = text(g, 'sub', 'left:140px;top:232px;width:1700px', 'まぐれ合格が見つかって審判を厳しくしたら、全員不合格に。じゃあ、ゆるめれば解決？').style;
+    this.intro.fontSize = '30px';
+    this.L = grid(140, '予想をデタラメに並べ替えたAI', '運だけで合格：約3社（合格率5.7%）');
+    this.R = grid(1100, '本物のAI（審判を通りやすくしてみた）', '合格：3社');
+    const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px;gap:10px">' +
+      '<p class="line acc" style="font-size:54px">……同じ数じゃん。ゆるめても、通るのは「まぐれ」だけ</p>' +
+      '<p class="sub" style="font-size:30px">犯人は審判じゃなかった。そもそも、AIの予想が当たっていない</p></div>');
+    g.append(e);
+    this.end = e.style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    fade(this.intro, t, 0.5, 24);
+    const side = (S, lucky, a0, t1) => {
+      fade(S.l, t, a0, 24);
+      S.dots.forEach((s, i) => {
+        s.opacity = eo(seg(t, a0 + 0.2 + i * 0.01, a0 + 0.6 + i * 0.01));
+        const k = lucky.indexOf(i);
+        if (k < 0) return;
+        const p = seg(t, t1 + k * 0.6, t1 + 0.5 + k * 0.6);
+        s.background = p > 0.3 ? 'var(--main)' : 'var(--ground)';
+        s.borderColor = p > 0.3 ? 'var(--main)' : FAINT;
+        s.transform = 'scale(' + (1 + 0.35 * Math.sin(Math.PI * p)) + ')';
+      });
+      fade(S.c, t, t1 + 2.0, 24);
+    };
+    side(this.L, W3_L, 0.4, 2.4);
+    side(this.R, W3_R, 0.8, 5.6);
+    fade(this.end, t, 8.8, 30, 0.7);
+  },
+});
+
+// なぜ② AIの予想が微妙 ------------------------------------------------------------------
+kit.slide('why2', {
+  title: 'なぜ② AIの予想',
+  stops: [1.6, 4.6, 7.0],
+  init(kit) {
+    const g = ground();
+    this.head = head(g, 'なぜ？ ② 真犯人', 'AIの予想が、平均にすら勝てていなかった', 64);
+    const row = (top, label, w, color) => {
+      const l = text(g, '', 'left:140px;top:' + top + 'px;width:1640px', label).style;
+      l.fontSize = '34px'; l.fontWeight = 700;
+      const tr = kit.h('<div style="position:absolute;left:140px;top:' + (top + 66) + 'px;width:1200px;height:72px;border-radius:14px;background:color-mix(in srgb, var(--second) 10%, transparent)">' +
+        '<div style="width:' + w + 'px;height:100%;border-radius:14px;background:' + color + ';transform-origin:0 50%"></div></div>');
+      g.append(tr);
+      const v = kit.h('<p class="code" style="position:absolute;margin:0;left:' + (140 + w + 30) + 'px;top:' + (top + 62) + 'px;font-size:64px;font-weight:700;line-height:80px;color:' + color + '"></p>');
+      g.append(v);
+      return { l, tr: tr.style, bar: tr.firstChild.style, v };
+    };
+    this.r1 = row(290, 'AIが「これ！」と選んだ上位10銘柄の成績（5日間・平均との差）', 400, 'var(--main)');
+    this.r2 = row(490, 'そのうえ、売り買いするたびにかかるコスト（検証での想定）', 1200, 'var(--accent)');
+    const p = kit.h('<div class="panel" style="left:140px;top:730px;width:1640px;display:flex;flex-direction:column;gap:14px">' +
+      '<p style="margin:0;font-size:38px;font-weight:700">選んでも平均に負けて、動くたびに手数料がかさむ</p>' +
+      '<p class="sub" style="margin:0;font-size:32px">手数料ゼロ（往復0.10%以下）で計算し直しても、「偶然じゃない」と言える儲けは残らなかった</p></div>');
+    g.append(p);
+    this.panel = p.style;
+    this.q = p.children[1].style;
+  },
+  render(t) {
+    fade(this.head, t, 0, 30, 0.6);
+    [this.r1, this.r2].forEach((r, i) => {
+      fade(r.l, t, 0.5 + i * 0.4, 24);
+      r.tr.opacity = eo(seg(t, 0.7 + i * 0.4, 1.2 + i * 0.4));
+    });
+    const a = eio(seg(t, 1.9, 2.7)), b = eio(seg(t, 2.9, 4.2));
+    this.r1.bar.transform = 'scaleX(' + a + ')';
+    this.r1.v.textContent = '−' + (0.10 * a).toFixed(2) + '%（平均に負け）';
+    this.r1.v.style.opacity = eo(seg(t, 1.9, 2.2));
+    this.r2.bar.transform = 'scaleX(' + b + ')';
+    this.r2.v.textContent = (0.30 * b).toFixed(2) + '%';
+    this.r2.v.style.opacity = eo(seg(t, 3.6, 4.2));
+    rise(this.panel, t, 5.0);
+    fade(this.q, t, 5.8, 20);
+  },
+});
+
+// なぜ③ そもそも平均に勝つのが難しい ------------------------------------------------------------------
 const WH1 = { left: 170, top: 360, px: 130, py: 106, size: 48, cols: 5, n: 20, me: 12, tx: 1100, ty: 560 };
 kit.slide('why1', {
-  title: '理由①',
+  title: 'なぜ③ そもそも',
   stops: [1.8, 4.8, 7.0],
   init(kit) {
     const g = ground();
-    this.head = head(g, '勝てない理由 ①', 'みんなと同じ材料を見ている', 64);
+    this.head = head(g, 'なぜ？ ③ そもそも', '市場の平均に勝つのは、めちゃくちゃ難しい', 64);
     this.lab = text(g, 'eyebrow', 'left:170px;top:290px', '世界中の投資家（プロもAIも）').style;
     let svg = '<svg class="art" viewBox="0 0 1920 1080">';
     const pos = [];
@@ -998,7 +1108,7 @@ kit.slide('why1', {
     this.cap.fontWeight = 700;
     const e = kit.h('<div class="words" style="left:170px;top:870px;width:1640px;gap:10px">' +
       '<p style="font-size:44px;font-weight:700">全員が同じ天気予報を見てる街で、傘を売ろうとしてる状態</p>' +
-      '<p class="sub" style="font-size:30px">しかも相手は、いちばん研究されている有名な大型株</p></div>');
+      '<p class="sub" style="font-size:30px">格言「株でいちばん儲けているのは死人」＝ ヘタに売買せず、買って放置がいちばん強い</p></div>');
     g.append(e);
     this.end = e.style;
   },
@@ -1018,96 +1128,6 @@ kit.slide('why1', {
   },
 });
 
-// 8. 理由② ------------------------------------------------------------------
-kit.slide('why2', {
-  title: '理由②',
-  stops: [1.6, 4.6, 7.0],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, '勝てない理由 ②', '当たっても、勝ち幅が手数料より小さい', 64);
-    const row = (top, label, w, color) => {
-      const l = text(g, '', 'left:140px;top:' + top + 'px;width:1640px', label).style;
-      l.fontSize = '34px'; l.fontWeight = 700;
-      const tr = kit.h('<div style="position:absolute;left:140px;top:' + (top + 66) + 'px;width:1200px;height:72px;border-radius:14px;background:color-mix(in srgb, var(--second) 10%, transparent)">' +
-        '<div style="width:' + w + 'px;height:100%;border-radius:14px;background:' + color + ';transform-origin:0 50%"></div></div>');
-      g.append(tr);
-      const v = kit.h('<p class="code" style="position:absolute;margin:0;left:' + (140 + w + 30) + 'px;top:' + (top + 62) + 'px;font-size:64px;font-weight:700;line-height:80px;color:' + color + '"></p>');
-      g.append(v);
-      return { l, tr: tr.style, bar: tr.firstChild.style, v };
-    };
-    this.r1 = row(290, 'いちばんマシだった作戦の勝ち幅（5日間・市場平均との差）', 480, 'var(--main)');
-    this.r2 = row(490, '売り買いの往復コスト（検証での想定）', 1200, 'var(--accent)');
-    const p = kit.h('<div class="panel" style="left:140px;top:730px;width:1640px;display:flex;flex-direction:column;gap:14px">' +
-      '<p style="margin:0;font-size:38px;font-weight:700">「じゃあ、手数料ゼロの証券会社なら？」</p>' +
-      '<p class="sub" style="margin:0;font-size:32px">往復0.10%以下で計算し直しても、「偶然じゃない」と言える儲けは残らなかった</p></div>');
-    g.append(p);
-    this.panel = p.style;
-    this.q = p.children[1].style;
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    [this.r1, this.r2].forEach((r, i) => {
-      fade(r.l, t, 0.5 + i * 0.4, 24);
-      r.tr.opacity = eo(seg(t, 0.7 + i * 0.4, 1.2 + i * 0.4));
-    });
-    const a = eio(seg(t, 1.9, 2.7)), b = eio(seg(t, 2.9, 4.2));
-    this.r1.bar.transform = 'scaleX(' + a + ')';
-    this.r1.v.textContent = '+' + (0.12 * a).toFixed(2) + '%';
-    this.r1.v.style.opacity = eo(seg(t, 1.9, 2.2));
-    this.r2.bar.transform = 'scaleX(' + b + ')';
-    this.r2.v.textContent = (0.30 * b).toFixed(2) + '%';
-    this.r2.v.style.opacity = eo(seg(t, 3.6, 4.2));
-    rise(this.panel, t, 5.0);
-    fade(this.q, t, 5.8, 20);
-  },
-});
-
-// 9. 理由③ ------------------------------------------------------------------
-const W3_L = [7, 23, 41], W3_R = [12, 30, 38];
-kit.slide('why3', {
-  title: '理由③',
-  stops: [2.0, 5.2, 8.4, 10.0],
-  init(kit) {
-    const g = ground();
-    this.head = head(g, '勝てない理由 ③', '運なのか実力なのか、見分けられない', 64);
-    const grid = (left, label, cap) => {
-      const l = text(g, '', 'left:' + left + 'px;top:300px;width:700px', label).style;
-      l.fontSize = '34px'; l.fontWeight = 700;
-      const dots = dotGrid(g, { left, top: 390, cols: 10, n: 50, pitch: 66, size: 46 });
-      dots.forEach(s => { s.borderColor = FAINT; s.background = 'var(--ground)'; });
-      const c = text(g, 'sub', 'left:' + left + 'px;top:740px;width:760px', cap).style;
-      c.fontSize = '30px'; c.fontWeight = 700;
-      return { l, dots, c };
-    };
-    this.L = grid(140, '予想をデタラメに並べ替えたAI', '運だけで合格：約3社（合格率5.7%）');
-    this.R = grid(1100, '本物のAI（テスト期間を約1年に延ばした版）', '合格：3社');
-    const e = kit.h('<div class="words" style="left:140px;top:850px;width:1660px;gap:10px">' +
-      '<p class="line acc" style="font-size:54px">……同じじゃん。「受かった ＝ 実力」とは言えない</p>' +
-      '<p class="sub" style="font-size:30px">1銘柄ずつ・短い期間で採点すると、まぐれ当たりが混ざる</p></div>');
-    g.append(e);
-    this.end = e.style;
-  },
-  render(t) {
-    fade(this.head, t, 0, 30, 0.6);
-    const side = (S, lucky, a0, t1) => {
-      fade(S.l, t, a0, 24);
-      S.dots.forEach((s, i) => {
-        s.opacity = eo(seg(t, a0 + 0.2 + i * 0.01, a0 + 0.6 + i * 0.01));
-        const k = lucky.indexOf(i);
-        if (k < 0) return;
-        const p = seg(t, t1 + k * 0.6, t1 + 0.5 + k * 0.6);
-        s.background = p > 0.3 ? 'var(--main)' : 'var(--ground)';
-        s.borderColor = p > 0.3 ? 'var(--main)' : FAINT;
-        s.transform = 'scale(' + (1 + 0.35 * Math.sin(Math.PI * p)) + ')';
-      });
-      fade(S.c, t, t1 + 2.0, 24);
-    };
-    side(this.L, W3_L, 0.4, 2.4);
-    side(this.R, W3_R, 0.8, 5.6);
-    fade(this.end, t, 8.8, 30, 0.7);
-  },
-});
-
 // 10. まとめ ----------------------------------------------------------------
 const END = [
   ['いま', '全銘柄「見送り」を継続中', '損はしない。通知が鳴らないだけ'],
@@ -1122,7 +1142,7 @@ kit.slide('end', {
       '<p class="eyebrow">まとめ</p>' +
       '<h2 class="line" style="font-size:116px">自信がないときは、黙る。</h2>' +
       '<div style="height:10px;width:720px;margin-top:14px;border-radius:5px;background:var(--accent);transform-origin:0 50%"></div>' +
-      '<p class="sub">「儲かるAI」ではなく、まぐれを実力と言わない「正直なAI」ができた</p></div>');
+      '<p class="sub">「ヘタに動くな、買って放置しろ」を、AIが体を張って教えてくれた</p></div>');
     g.append(w);
     this.eye = w.children[0].style; this.name = w.children[1]; this.ul = w.children[2].style; this.sub = w.children[3].style;
     this.cards = END.map(([a, b, c], i) => {
