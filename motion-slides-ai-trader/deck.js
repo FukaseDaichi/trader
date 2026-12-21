@@ -485,7 +485,7 @@ kit.slide('whyq', {
 // なぜ① 市場平均こそ最強 -----------------------------------------------------
 kit.slide('why-market', {
   title: 'なぜ① 市場平均こそ最強',
-  stops: [2.4, 5.8, 7.6],
+  stops: [2.4, 6.8, 8.6],
   init(kit) {
     const g = ground();
     this.head = head(g, 'なぜ？ ①', 'AIが「市場平均こそ最強」と気づいてしまった', 64);
@@ -495,12 +495,13 @@ kit.slide('why-market', {
     g.append(q);
     this.q = q.style;
     this.lab = text(g, 'eyebrow', 'left:140px;top:550px;width:1640px', 'どういう意味？').style;
-    const mk = (top, str) => { const w = text(g, '', 'left:140px;top:' + top + 'px;width:1700px', str).style; w.fontSize = '44px'; w.fontWeight = 700; return w; };
-    this.m1 = mk(600, '・買って“放置”していても、ある程度は上がり続ける');
-    this.m2 = mk(680, '・短期で売り買いしても、コストがかかるだけで市場平均には勝てない');
-    this.ev = text(g, 'sub', 'left:140px;top:770px;width:1700px', 'うちの実測：AIが選んだ上位10銘柄は平均より −0.10%（5日間）。売買コストは1往復 0.30%').style;
-    this.ev.fontSize = '28px';
-    const e = kit.h('<div class="words" style="left:140px;top:860px;width:1700px"><p class="line acc" style="font-size:60px">……という、シンプルな原則に行きついた</p></div>');
+    const mk = (top, str) => { const w = text(g, '', 'left:140px;top:' + top + 'px;width:1700px', str).style; w.fontSize = '40px'; w.fontWeight = 700; return w; };
+    this.m1 = mk(598, '・元ネタ：成績のいい口座を調べたら、1位は亡くなった人、2位は口座を忘れてた人');
+    this.m2 = mk(668, '・死人は強い。暴落でもあわてて売らない。ニュースも見ない。手数料も払わない');
+    this.m3 = mk(738, '・生きてる人は、つい売り買いして、コストのぶん市場平均に負ける');
+    this.ev = text(g, 'sub', 'left:140px;top:812px;width:1700px', '※ 米国の証券会社の調査として有名な小話。元の調査は見つかっていない（でも教訓は本物）').style;
+    this.ev.fontSize = '26px';
+    const e = kit.h('<div class="words" style="left:140px;top:880px;width:1700px"><p class="line acc" style="font-size:60px">うちのAIも、この原則に行きついた</p></div>');
     g.append(e);
     this.end = e.style;
   },
@@ -509,9 +510,10 @@ kit.slide('why-market', {
     rise(this.q, t, 0.9, 30, 0.8);
     this.lab.opacity = eo(seg(t, 2.6, 3.1));
     fade(this.m1, t, 3.0, 24);
-    fade(this.m2, t, 4.0, 24);
-    this.ev.opacity = eo(seg(t, 5.0, 5.6));
-    fade(this.end, t, 6.4, 30, 0.7);
+    fade(this.m2, t, 4.1, 24);
+    fade(this.m3, t, 5.2, 24);
+    this.ev.opacity = eo(seg(t, 6.0, 6.6));
+    fade(this.end, t, 7.4, 30, 0.7);
   },
 });
 
