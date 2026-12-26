@@ -3,14 +3,9 @@
   "n_dates": 41,
   "n_records": 2050,
   "n_paired_dates": 13,
-  "n_paired_records": 36,
+  "n_paired_records": 38,
   "date_coverage": {
     "observed_dates": [
-      "2026-10-20",
-      "2026-10-21",
-      "2026-10-22",
-      "2026-10-23",
-      "2026-10-26",
       "2026-10-27",
       "2026-10-28",
       "2026-10-29",
@@ -46,12 +41,17 @@
       "2026-12-15",
       "2026-12-16",
       "2026-12-17",
-      "2026-12-18"
+      "2026-12-18",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
     ],
     "paired_dates": [
-      "2026-10-26",
       "2026-10-27",
       "2026-10-28",
+      "2026-10-29",
       "2026-10-30",
       "2026-11-02",
       "2026-11-04",
@@ -64,29 +64,6 @@
       "2026-11-13"
     ],
     "excluded_dates": {
-      "2026-10-20": [
-        "missing_phase1_settled_outcome",
-        "missing_phase2_settled_outcome",
-        "fewer_than_two_paired_names"
-      ],
-      "2026-10-21": [
-        "missing_phase1_settled_outcome",
-        "missing_phase2_settled_outcome",
-        "fewer_than_two_paired_names"
-      ],
-      "2026-10-22": [
-        "missing_phase1_settled_outcome",
-        "missing_phase2_settled_outcome",
-        "fewer_than_two_paired_names"
-      ],
-      "2026-10-23": [
-        "missing_phase1_settled_outcome",
-        "missing_phase2_settled_outcome",
-        "fewer_than_two_paired_names"
-      ],
-      "2026-10-29": [
-        "fewer_than_two_paired_names"
-      ],
       "2026-11-16": [
         "missing_phase1_settled_outcome",
         "missing_phase2_settled_outcome",
@@ -195,46 +172,71 @@
         "missing_phase1_settled_outcome",
         "missing_phase2_settled_outcome",
         "fewer_than_two_paired_names"
+      ],
+      "2026-12-21": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-22": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-23": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-24": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-25": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
       ]
     }
   },
   "top_n": 8,
-  "generated_at": "2026-12-19T11:11:46+09:00",
+  "generated_at": "2026-12-26T12:06:42+09:00",
   "window": {
-    "start": "2026-10-20",
-    "end": "2026-12-19",
+    "start": "2026-10-27",
+    "end": "2026-12-26",
     "lookback_days": 60,
     "horizon_days": 5
   },
-  "model_version": "cs-v1-20261219",
+  "model_version": "cs-v1-20261226",
   "comparison": {
     "phase1": {
-      "daily_ic": -0.2476572861704516,
-      "rank_ic": -0.16923076923076918,
-      "topn_realized_return": 0.0022883604856584884,
-      "hit_rate": 0.4722222222222222,
-      "max_drawdown": -0.10366993249657785,
+      "daily_ic": -0.05501553773805448,
+      "rank_ic": -0.015384615384615373,
+      "topn_realized_return": -0.0142609003416213,
+      "hit_rate": 0.42105263157894735,
+      "max_drawdown": -0.27125804215223204,
       "turnover": null,
       "n_dates_with_topn": 13
     },
     "phase2": {
-      "daily_ic": 0.12800238798854108,
-      "rank_ic": 0.0012482896936028937,
-      "topn_realized_return": 0.0022883604856584884,
-      "hit_rate": 0.4722222222222222,
-      "max_drawdown": -0.10366993249657785,
-      "turnover": 0.01194782555314588,
+      "daily_ic": 0.396852499819822,
+      "rank_ic": 0.288329121045055,
+      "topn_realized_return": -0.0142609003416213,
+      "hit_rate": 0.42105263157894735,
+      "max_drawdown": -0.27125804215223204,
+      "turnover": 0.008945290494215882,
       "expected_ret_calibration": {
-        "mean_expected_ret": 0.003255166415660444,
-        "mean_realized_ret": 0.00283636086120533,
-        "bias": 0.0004188055544551137,
-        "n": 36
+        "mean_expected_ret": 0.003082469193539694,
+        "mean_realized_ret": -0.01149917400414229,
+        "bias": 0.014581643197681984,
+        "n": 38
       },
       "n_dates_with_topn": 13
     },
     "delta": {
-      "daily_ic": 0.3756596741589927,
-      "rank_ic": 0.17047905892437207,
+      "daily_ic": 0.4518680375578765,
+      "rank_ic": 0.30371373642967037,
       "topn_realized_return": 0.0,
       "hit_rate": 0.0,
       "max_drawdown": 0.0
@@ -252,7 +254,6 @@
     "phase2_prediction": "portfolio_snapshots.model_version",
     "outcome_contract_version": "next_session_open_to_close_v2",
     "snapshot_model_versions": [
-      "cs-v1-20261017",
       "cs-v1-20261024",
       "cs-v1-20261031",
       "cs-v1-20261107",
@@ -261,14 +262,10 @@
       "cs-v1-20261128",
       "cs-v1-20261205",
       "cs-v1-20261208",
-      "cs-v1-20261212"
+      "cs-v1-20261212",
+      "cs-v1-20261219"
     ],
     "snapshot_model_version_by_date": {
-      "2026-10-20": "cs-v1-20261017",
-      "2026-10-21": "cs-v1-20261017",
-      "2026-10-22": "cs-v1-20261017",
-      "2026-10-23": "cs-v1-20261017",
-      "2026-10-26": "cs-v1-20261024",
       "2026-10-27": "cs-v1-20261024",
       "2026-10-28": "cs-v1-20261024",
       "2026-10-29": "cs-v1-20261024",
@@ -304,7 +301,12 @@
       "2026-12-15": "cs-v1-20261212",
       "2026-12-16": "cs-v1-20261212",
       "2026-12-17": "cs-v1-20261212",
-      "2026-12-18": "cs-v1-20261212"
+      "2026-12-18": "cs-v1-20261212",
+      "2026-12-21": "cs-v1-20261219",
+      "2026-12-22": "cs-v1-20261219",
+      "2026-12-23": "cs-v1-20261219",
+      "2026-12-24": "cs-v1-20261219",
+      "2026-12-25": "cs-v1-20261219"
     }
   },
   "active_readiness": {
@@ -312,7 +314,7 @@
     "shadow_days": 13,
     "min_shadow_days": 10,
     "portfolio_gate_passed": false,
-    "cs_ic_vs_phase1": 0.3756596741589927,
+    "cs_ic_vs_phase1": 0.4518680375578765,
     "reasons": [
       "portfolio_gate not passed"
     ]
@@ -321,15 +323,53 @@
     "available": true,
     "n_dates": 41,
     "n_records": 2050,
-    "n_paired_dates": 35,
-    "n_paired_records": 1715,
+    "n_paired_dates": 36,
+    "n_paired_records": 1755,
     "date_coverage": {
       "observed_dates": [
-        "2026-10-20",
-        "2026-10-21",
-        "2026-10-22",
-        "2026-10-23",
-        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-11-02",
+        "2026-11-04",
+        "2026-11-05",
+        "2026-11-06",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "paired_dates": [
         "2026-10-27",
         "2026-10-28",
         "2026-10-29",
@@ -367,70 +407,28 @@
         "2026-12-17",
         "2026-12-18"
       ],
-      "paired_dates": [
-        "2026-10-20",
-        "2026-10-21",
-        "2026-10-22",
-        "2026-10-23",
-        "2026-10-26",
-        "2026-10-27",
-        "2026-10-28",
-        "2026-10-29",
-        "2026-10-30",
-        "2026-11-02",
-        "2026-11-04",
-        "2026-11-05",
-        "2026-11-06",
-        "2026-11-09",
-        "2026-11-10",
-        "2026-11-11",
-        "2026-11-12",
-        "2026-11-13",
-        "2026-11-16",
-        "2026-11-17",
-        "2026-11-18",
-        "2026-11-19",
-        "2026-11-20",
-        "2026-11-24",
-        "2026-11-25",
-        "2026-11-26",
-        "2026-11-27",
-        "2026-11-30",
-        "2026-12-01",
-        "2026-12-02",
-        "2026-12-04",
-        "2026-12-07",
-        "2026-12-08",
-        "2026-12-09",
-        "2026-12-10"
-      ],
       "excluded_dates": {
-        "2026-12-11": [
+        "2026-12-21": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
         ],
-        "2026-12-14": [
+        "2026-12-22": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
         ],
-        "2026-12-15": [
+        "2026-12-23": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
         ],
-        "2026-12-16": [
+        "2026-12-24": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
         ],
-        "2026-12-17": [
-          "missing_phase1_settled_outcome",
-          "missing_phase2_settled_outcome",
-          "fewer_than_two_paired_names"
-        ],
-        "2026-12-18": [
+        "2026-12-25": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
@@ -440,41 +438,41 @@
     "top_n": 8,
     "comparison": {
       "phase1": {
-        "daily_ic": -0.010550262387121192,
-        "rank_ic": -0.009070707617639173,
-        "topn_realized_return": -0.013516589776522698,
-        "hit_rate": 0.4107142857142857,
-        "max_drawdown": -0.38367787713401036,
+        "daily_ic": 0.010030020897885069,
+        "rank_ic": 0.0008725140164313933,
+        "topn_realized_return": -0.005559014791399425,
+        "hit_rate": 0.4722222222222222,
+        "max_drawdown": -0.3990978223109499,
         "turnover": null,
-        "n_dates_with_topn": 35
+        "n_dates_with_topn": 36
       },
       "phase2": {
-        "daily_ic": 0.0012604924996324034,
-        "rank_ic": -0.0004660932979620423,
-        "topn_realized_return": -0.012543096092669398,
-        "hit_rate": 0.4107142857142857,
-        "max_drawdown": -0.4119568092250576,
-        "turnover": 0.07081138847721186,
+        "daily_ic": -0.02123922450469035,
+        "rank_ic": -0.004811209209705136,
+        "topn_realized_return": -0.0065988051259234255,
+        "hit_rate": 0.4583333333333333,
+        "max_drawdown": -0.47556397834539565,
+        "turnover": 0.07142862395092658,
         "expected_ret_calibration": {
-          "mean_expected_ret": 0.0015321111388582763,
-          "mean_realized_ret": -0.012543096092669395,
-          "bias": 0.014075207231527671,
-          "n": 280
+          "mean_expected_ret": 0.0009255923789257151,
+          "mean_realized_ret": -0.00659880512592342,
+          "bias": 0.007524397504849135,
+          "n": 288
         },
-        "n_dates_with_topn": 35
+        "n_dates_with_topn": 36
       },
       "delta": {
-        "daily_ic": 0.011810754886753596,
-        "rank_ic": 0.00860461431967713,
-        "topn_realized_return": 0.0009734936838532993,
-        "hit_rate": 0.0,
-        "max_drawdown": -0.02827893209104726
+        "daily_ic": -0.03126924540257542,
+        "rank_ic": -0.0056837232261365295,
+        "topn_realized_return": -0.0010397903345240002,
+        "hit_rate": -0.013888888888888895,
+        "max_drawdown": -0.07646615603444573
       },
       "verdict": {
-        "phase2_ic_ge_phase1": true,
-        "phase2_rank_ic_ge_phase1": true,
-        "phase2_topn_ge_phase1": true,
-        "phase2_hit_rate_ge_phase1": true,
+        "phase2_ic_ge_phase1": false,
+        "phase2_rank_ic_ge_phase1": false,
+        "phase2_topn_ge_phase1": false,
+        "phase2_hit_rate_ge_phase1": false,
         "phase2_drawdown_no_worse": false
       }
     },

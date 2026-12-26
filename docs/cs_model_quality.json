@@ -1,23 +1,23 @@
 {
   "available": true,
-  "generated_at": "2026-12-19T11:11:44+09:00",
-  "model_version": "cs-v1-20261219",
+  "generated_at": "2026-12-26T12:06:39+09:00",
+  "model_version": "cs-v1-20261226",
   "kind": "cross_sectional_ranker_v1",
   "objective": "ranker",
   "universe_size": 50,
   "dry_run": false,
   "db_registered": true,
   "metrics": {
-    "daily_ic": -0.02656547567579065,
-    "rank_ic": -0.023711666801731573,
-    "precision_at_n": 0.49375,
-    "hit_rate_at_n": 0.47708333333333336,
-    "top_bottom_spread": -0.0038672625260044945,
-    "topn_realized_return": -0.0007904186591739226,
-    "turnover": 0.2723463687150838,
+    "daily_ic": -0.04320001922894729,
+    "rank_ic": -0.027204802095234144,
+    "precision_at_n": 0.4847222222222222,
+    "hit_rate_at_n": 0.46319444444444446,
+    "top_bottom_spread": -0.005266231885650207,
+    "topn_realized_return": -0.0014516921911608203,
+    "turnover": 0.23044692737430167,
     "top_n": 8,
-    "brier": 0.2494631012446681,
-    "n_oos_rows": 8998,
+    "brier": 0.24883192902403808,
+    "n_oos_rows": 8999,
     "n_oos_dates": 180,
     "objective": "ranker",
     "median_group_size": 50.0
@@ -34,30 +34,30 @@
     "cost_treatment": "strategy_simulation_only"
   },
   "benchmark_coverage": {
-    "available": true,
+    "available": false,
     "scope": "portfolio_rebalance_periods",
     "required_basis": "next_session_open_to_horizon_session_close",
     "return_basis": "net_after_same_entry_exit_costs",
     "required_open_column": "topix_open",
-    "total_periods": 34,
+    "total_periods": 35,
     "available_periods": 34,
-    "coverage_ratio": 1.0,
-    "reason": null
+    "coverage_ratio": 0.9714285714285714,
+    "reason": "incomplete_same_basis_coverage"
   },
   "portfolio_backtest": {
     "status": "ok",
     "gate_passed": false,
     "gate_failures": [
       "sharpe<0.30",
-      "ir<0.00",
+      "ir_unavailable_same_basis",
       "turnover>0.40"
     ],
-    "n_periods": 34,
-    "sharpe": -0.9589628803838861,
-    "cagr": -0.12229688249047355,
-    "max_drawdown": -0.1395229935335881,
-    "information_ratio": -0.07235329339250024,
-    "turnover": 0.9020680379802141,
+    "n_periods": 35,
+    "sharpe": -0.4494788858598685,
+    "cagr": -0.06031404090982029,
+    "max_drawdown": -0.1425504045319772,
+    "information_ratio": null,
+    "turnover": 0.7160198877725579,
     "execution_contract": {
       "contract_version": "next_session_open_to_close_v2",
       "market_as_of_basis": "session_close",
@@ -77,15 +77,15 @@
       "benchmark_cost_model": "full_capital_exit_then_entry_between_non_overlapping_periods"
     },
     "benchmark_coverage": {
-      "available": true,
+      "available": false,
       "scope": "portfolio_rebalance_periods",
       "required_basis": "next_session_open_to_horizon_session_close",
       "return_basis": "net_after_same_entry_exit_costs",
       "required_open_column": "topix_open",
-      "total_periods": 34,
+      "total_periods": 35,
       "available_periods": 34,
-      "coverage_ratio": 1.0,
-      "reason": null
+      "coverage_ratio": 0.9714285714285714,
+      "reason": "incomplete_same_basis_coverage"
     }
   }
 }
