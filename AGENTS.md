@@ -26,6 +26,7 @@
 | `main.py` / `src/` / `scripts/` の編集前 | [08_invariants.md](specification_document/08_invariants.md) — 不変条件（`pipeline-safety-reviewer` の審査基準）      |
 | 実装済みの挙動を変える前                 | [specification_document/README.md](specification_document/README.md) — 領域別の as-built 正典                        |
 | 状況や範囲を判断する前                   | [06_issues_and_backlog.md](specification_document/06_issues_and_backlog.md) — 未解決課題、決定記録、ゲート状況       |
+| 売買ルールやモデル改良の検証前          | [10_experiment_log.md](specification_document/10_experiment_log.md) — 試した結果の一覧。終わったら合否に関係なく1行足す |
 | キュレーションに触れる前                 | [ai_ticker_curation/00_overview.md](specification_document/ai_ticker_curation/00_overview.md) — キュレーション設計   |
 | システムの全体像                         | [README.md](README.md) — 日本株の自動予測・売買シグナルシステム（Phase 0〜3、GitHub Pages 公開）                     |
 
