@@ -1,16 +1,11 @@
 {
   "available": true,
-  "n_dates": 41,
-  "n_records": 2050,
-  "n_paired_dates": 13,
-  "n_paired_records": 38,
+  "n_dates": 39,
+  "n_records": 1950,
+  "n_paired_dates": 8,
+  "n_paired_records": 23,
   "date_coverage": {
     "observed_dates": [
-      "2026-10-27",
-      "2026-10-28",
-      "2026-10-29",
-      "2026-10-30",
-      "2026-11-02",
       "2026-11-04",
       "2026-11-05",
       "2026-11-06",
@@ -46,14 +41,12 @@
       "2026-12-22",
       "2026-12-23",
       "2026-12-24",
-      "2026-12-25"
+      "2026-12-25",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30"
     ],
     "paired_dates": [
-      "2026-10-27",
-      "2026-10-28",
-      "2026-10-29",
-      "2026-10-30",
-      "2026-11-02",
       "2026-11-04",
       "2026-11-05",
       "2026-11-06",
@@ -197,53 +190,68 @@
         "missing_phase1_settled_outcome",
         "missing_phase2_settled_outcome",
         "fewer_than_two_paired_names"
+      ],
+      "2026-12-28": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-29": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
+      ],
+      "2026-12-30": [
+        "missing_phase1_settled_outcome",
+        "missing_phase2_settled_outcome",
+        "fewer_than_two_paired_names"
       ]
     }
   },
   "top_n": 8,
-  "generated_at": "2026-12-26T12:06:42+09:00",
+  "generated_at": "2027-01-02T12:27:43+09:00",
   "window": {
-    "start": "2026-10-27",
-    "end": "2026-12-26",
+    "start": "2026-11-03",
+    "end": "2027-01-02",
     "lookback_days": 60,
     "horizon_days": 5
   },
-  "model_version": "cs-v1-20261226",
+  "model_version": "cs-v1-20270102",
   "comparison": {
     "phase1": {
-      "daily_ic": -0.05501553773805448,
-      "rank_ic": -0.015384615384615373,
-      "topn_realized_return": -0.0142609003416213,
-      "hit_rate": 0.42105263157894735,
-      "max_drawdown": -0.27125804215223204,
+      "daily_ic": 0.10744195967837647,
+      "rank_ic": 0.1375,
+      "topn_realized_return": 0.01294560385832402,
+      "hit_rate": 0.5217391304347826,
+      "max_drawdown": -0.03390584503712524,
       "turnover": null,
-      "n_dates_with_topn": 13
+      "n_dates_with_topn": 8
     },
     "phase2": {
-      "daily_ic": 0.396852499819822,
-      "rank_ic": 0.288329121045055,
-      "topn_realized_return": -0.0142609003416213,
-      "hit_rate": 0.42105263157894735,
-      "max_drawdown": -0.27125804215223204,
-      "turnover": 0.008945290494215882,
+      "daily_ic": 0.14100553278951103,
+      "rank_ic": 0.03952847075210472,
+      "topn_realized_return": 0.01294560385832402,
+      "hit_rate": 0.5217391304347826,
+      "max_drawdown": -0.03390584503712524,
+      "turnover": 0.006711594674098102,
       "expected_ret_calibration": {
-        "mean_expected_ret": 0.003082469193539694,
-        "mean_realized_ret": -0.01149917400414229,
-        "bias": 0.014581643197681984,
-        "n": 38
+        "mean_expected_ret": 0.0029829937256849277,
+        "mean_realized_ret": 0.015537526255351005,
+        "bias": -0.012554532529666079,
+        "n": 23
       },
-      "n_dates_with_topn": 13
+      "n_dates_with_topn": 8
     },
     "delta": {
-      "daily_ic": 0.4518680375578765,
-      "rank_ic": 0.30371373642967037,
+      "daily_ic": 0.03356357311113456,
+      "rank_ic": -0.09797152924789529,
       "topn_realized_return": 0.0,
       "hit_rate": 0.0,
       "max_drawdown": 0.0
     },
     "verdict": {
       "phase2_ic_ge_phase1": true,
-      "phase2_rank_ic_ge_phase1": true,
+      "phase2_rank_ic_ge_phase1": false,
       "phase2_topn_ge_phase1": true,
       "phase2_hit_rate_ge_phase1": true,
       "phase2_drawdown_no_worse": true
@@ -254,7 +262,6 @@
     "phase2_prediction": "portfolio_snapshots.model_version",
     "outcome_contract_version": "next_session_open_to_close_v2",
     "snapshot_model_versions": [
-      "cs-v1-20261024",
       "cs-v1-20261031",
       "cs-v1-20261107",
       "cs-v1-20261115",
@@ -263,14 +270,10 @@
       "cs-v1-20261205",
       "cs-v1-20261208",
       "cs-v1-20261212",
-      "cs-v1-20261219"
+      "cs-v1-20261219",
+      "cs-v1-20261226"
     ],
     "snapshot_model_version_by_date": {
-      "2026-10-27": "cs-v1-20261024",
-      "2026-10-28": "cs-v1-20261024",
-      "2026-10-29": "cs-v1-20261024",
-      "2026-10-30": "cs-v1-20261024",
-      "2026-11-02": "cs-v1-20261031",
       "2026-11-04": "cs-v1-20261031",
       "2026-11-05": "cs-v1-20261031",
       "2026-11-06": "cs-v1-20261031",
@@ -306,32 +309,31 @@
       "2026-12-22": "cs-v1-20261219",
       "2026-12-23": "cs-v1-20261219",
       "2026-12-24": "cs-v1-20261219",
-      "2026-12-25": "cs-v1-20261219"
+      "2026-12-25": "cs-v1-20261219",
+      "2026-12-28": "cs-v1-20261226",
+      "2026-12-29": "cs-v1-20261226",
+      "2026-12-30": "cs-v1-20261226"
     }
   },
   "active_readiness": {
     "active_ready": false,
-    "shadow_days": 13,
+    "shadow_days": 8,
     "min_shadow_days": 10,
     "portfolio_gate_passed": false,
-    "cs_ic_vs_phase1": 0.4518680375578765,
+    "cs_ic_vs_phase1": 0.03356357311113456,
     "reasons": [
+      "shadow_days 8 < 10",
       "portfolio_gate not passed"
     ]
   },
   "full_universe": {
     "available": true,
-    "n_dates": 41,
-    "n_records": 2050,
-    "n_paired_dates": 36,
-    "n_paired_records": 1755,
+    "n_dates": 39,
+    "n_records": 1950,
+    "n_paired_dates": 35,
+    "n_paired_records": 1716,
     "date_coverage": {
       "observed_dates": [
-        "2026-10-27",
-        "2026-10-28",
-        "2026-10-29",
-        "2026-10-30",
-        "2026-11-02",
         "2026-11-04",
         "2026-11-05",
         "2026-11-06",
@@ -367,14 +369,12 @@
         "2026-12-22",
         "2026-12-23",
         "2026-12-24",
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-28",
+        "2026-12-29",
+        "2026-12-30"
       ],
       "paired_dates": [
-        "2026-10-27",
-        "2026-10-28",
-        "2026-10-29",
-        "2026-10-30",
-        "2026-11-02",
         "2026-11-04",
         "2026-11-05",
         "2026-11-06",
@@ -405,30 +405,29 @@
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
       ],
       "excluded_dates": {
-        "2026-12-21": [
-          "missing_phase1_settled_outcome",
-          "missing_phase2_settled_outcome",
-          "fewer_than_two_paired_names"
-        ],
-        "2026-12-22": [
-          "missing_phase1_settled_outcome",
-          "missing_phase2_settled_outcome",
-          "fewer_than_two_paired_names"
-        ],
-        "2026-12-23": [
-          "missing_phase1_settled_outcome",
-          "missing_phase2_settled_outcome",
-          "fewer_than_two_paired_names"
-        ],
-        "2026-12-24": [
-          "missing_phase1_settled_outcome",
-          "missing_phase2_settled_outcome",
-          "fewer_than_two_paired_names"
-        ],
         "2026-12-25": [
+          "missing_phase1_settled_outcome",
+          "missing_phase2_settled_outcome",
+          "fewer_than_two_paired_names"
+        ],
+        "2026-12-28": [
+          "missing_phase1_settled_outcome",
+          "missing_phase2_settled_outcome",
+          "fewer_than_two_paired_names"
+        ],
+        "2026-12-29": [
+          "missing_phase1_settled_outcome",
+          "missing_phase2_settled_outcome",
+          "fewer_than_two_paired_names"
+        ],
+        "2026-12-30": [
           "missing_phase1_settled_outcome",
           "missing_phase2_settled_outcome",
           "fewer_than_two_paired_names"
@@ -438,40 +437,40 @@
     "top_n": 8,
     "comparison": {
       "phase1": {
-        "daily_ic": 0.010030020897885069,
-        "rank_ic": 0.0008725140164313933,
-        "topn_realized_return": -0.005559014791399425,
-        "hit_rate": 0.4722222222222222,
-        "max_drawdown": -0.3990978223109499,
+        "daily_ic": 0.02342883633256252,
+        "rank_ic": 0.024535240970262075,
+        "topn_realized_return": 0.005377110022052741,
+        "hit_rate": 0.5464285714285714,
+        "max_drawdown": -0.27109386928493606,
         "turnover": null,
-        "n_dates_with_topn": 36
+        "n_dates_with_topn": 35
       },
       "phase2": {
-        "daily_ic": -0.02123922450469035,
-        "rank_ic": -0.004811209209705136,
-        "topn_realized_return": -0.0065988051259234255,
-        "hit_rate": 0.4583333333333333,
-        "max_drawdown": -0.47556397834539565,
-        "turnover": 0.07142862395092658,
+        "daily_ic": -0.03427413594060884,
+        "rank_ic": -0.00042632114284185755,
+        "topn_realized_return": 0.006164973371461334,
+        "hit_rate": 0.49642857142857144,
+        "max_drawdown": -0.33733203397696643,
+        "turnover": 0.07923573047090798,
         "expected_ret_calibration": {
-          "mean_expected_ret": 0.0009255923789257151,
-          "mean_realized_ret": -0.00659880512592342,
-          "bias": 0.007524397504849135,
-          "n": 288
+          "mean_expected_ret": 0.0006379024024410621,
+          "mean_realized_ret": 0.0061649733714613355,
+          "bias": -0.005527070969020273,
+          "n": 280
         },
-        "n_dates_with_topn": 36
+        "n_dates_with_topn": 35
       },
       "delta": {
-        "daily_ic": -0.03126924540257542,
-        "rank_ic": -0.0056837232261365295,
-        "topn_realized_return": -0.0010397903345240002,
-        "hit_rate": -0.013888888888888895,
-        "max_drawdown": -0.07646615603444573
+        "daily_ic": -0.05770297227317136,
+        "rank_ic": -0.024961562113103932,
+        "topn_realized_return": 0.000787863349408593,
+        "hit_rate": -0.04999999999999993,
+        "max_drawdown": -0.06623816469203037
       },
       "verdict": {
         "phase2_ic_ge_phase1": false,
         "phase2_rank_ic_ge_phase1": false,
-        "phase2_topn_ge_phase1": false,
+        "phase2_topn_ge_phase1": true,
         "phase2_hit_rate_ge_phase1": false,
         "phase2_drawdown_no_worse": false
       }
